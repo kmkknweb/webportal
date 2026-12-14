@@ -443,6 +443,8 @@ body::before{
 }
 @media (max-width:600px){
   .topbar{padding:0 14px;height:64px;}
+  .logo-ring img{width:56px;height:56px;}
+  .footer-logo img{width:28px;height:28px;}
   .brand-text .name{font-size:13px;}
   .brand-text .sub{font-size:11px;}
   .hero{padding:16px 14px 14px;}
@@ -466,7 +468,6 @@ body::before{
 
 
   
-}
 </style>
 </head>
 <body>
@@ -631,16 +632,28 @@ async function loadGoogleCalendar() {
     events.forEach(item => {
       const card = document.createElement("div");
       card.className = "calendar-item";
-      card.innerHTML = `
-        <div class="calendar-date">${formatThaiDate(item.start)}</div>
-        <div class="calendar-time">${formatThaiTime(item.start)}${item.location ? ' • ' + item.location : ''}</div>
-        <h3>${item.title || ''}</h3>
-        <p>${item.description || 'รายละเอียดเพิ่มเติมอยู่ในปฏิทินกลางของศาลเจ้า'}</p>
-      `;
+      const fields = [
+        ['div','calendar-date',formatThaiDate(item.start)],
+        ['div','calendar-time',formatThaiTime(item.start)+(item.location ? ' • '+item.location : '')],
+        ['h3','',item.title || ''],
+        ['p','',item.description || 'รายละเอียดเพิ่มเติมอยู่ในปฏิทินกลางของศาลเจ้า']
+      ];
+      fields.forEach(([tag,cls,value]) => {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = value;
+        card.appendChild(node);
+      });
       el.appendChild(card);
     });
   } catch (err) {
-    el.innerHTML = '<div class="empty-note">โหลดปฏิทินไม่สำเร็จ</div>';
+    el.textContent = 'โหลดปฏิทินไม่สำเร็จ ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'nav-link';
+    retry.textContent = 'ลองใหม่';
+    retry.addEventListener('click', loadGoogleCalendar);
+    el.appendChild(retry);
   }
 }
 
@@ -674,7 +687,8 @@ async function initPage() {
   document.getElementById('facebookBtn').href = site.facebook_url;
   document.getElementById('footerTitle').textContent = site.footer_title;
   document.getElementById('footerCopy').textContent = site.copyright;
-  document.getElementById('footerRight').innerHTML = (site.footer_text || '').replace(/\\n|\n/g, '<br>');
+  document.getElementById('footerRight').textContent = (site.footer_text || '').replace(/\\n/g, '\n');
+  document.getElementById('footerRight').style.whiteSpace = 'pre-line';
   ['brandLogo','footerLogo'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.src = site.logo;
