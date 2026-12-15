@@ -17,5 +17,11 @@ function validatePortalFolders() {
  console.log(JSON.stringify(result,null,2));
  return result;
 }
-// Public deployment intentionally disabled until authorization and storage are configured.
-function doGet(){return ContentService.createTextOutput(JSON.stringify({ok:false,message:'Portal Admin is not configured'})).setMimeType(ContentService.MimeType.JSON);}
+
+function doGet(){return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Web Portal Admin');}
+function authorize_(){const email=Session.getActiveUser().getEmail();const allowed=(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS')||'').split(',').map(x=>x.trim().toLowerCase());if(!email||!allowed.includes(email.toLowerCase()))throw new Error('ไม่มีสิทธิ์');}
+function folder_(key){authorize_();if(!Object.prototype.hasOwnProperty.call(PORTAL_GROUPS,key))throw new Error('Invalid category');const id=PropertiesService.getScriptProperties().getProperty('FOLDER_'+key);if(!id)throw new Error('ยังไม่ได้ตั้งค่าโฟลเดอร์');return DriveApp.getFolderById(id);}
+function categories(){authorize_();return PORTAL_GROUPS;}
+function listDocuments(key){const it=folder_(key).getFiles(),out=[];while(it.hasNext()&&out.length<500){const f=it.next();out.push({id:f.getId(),name:f.getName(),url:f.getUrl()});}return out;}
+function uploadDocument(key,name,mime,data){const folder=folder_(key);if(!name||name.length>200||typeof data!=='string'||data.length>14000000)throw new Error('ไฟล์ไม่ถูกต้องหรือเกิน 10 MB');const bytes=Utilities.base64Decode(data);if(bytes.length>10000000)throw new Error('ไฟล์ใหญ่เกินกำหนด');const f=folder.createFile(Utilities.newBlob(bytes,mime||'application/octet-stream',name));return {name:f.getName(),url:f.getUrl()};}
+function renameDocument(key,id,name){const folder=folder_(key);if(!name||name.length>200)throw new Error('ชื่อไม่ถูกต้อง');const f=DriveApp.getFileById(id),p=f.getParents();let ok=false;while(p.hasNext())if(p.next().getId()===folder.getId())ok=true;if(!ok)throw new Error('ไฟล์ไม่อยู่ในหมวดนี้');f.setName(name);return true;}
