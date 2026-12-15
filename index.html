@@ -481,7 +481,7 @@ body::before{
       </div>
     </a>
     <nav class="topbar-nav">
-      <a class="nav-link" href="#calendar">ปฏิทินงาน</a>
+      <a class="nav-link" href="#announcements">ข่าวสารและประกาศ</a>
     </nav>    
   </header>
 
@@ -527,63 +527,9 @@ body::before{
 
 
   <main class="main">
-    <div style="display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-      <a href="news-login.html" style="flex:1;min-width:0;text-decoration:none;">
-        <div style="
-          background:#dcdcdc;
-          border:1px solid #d0d0d0;
-          border-radius:14px;padding:14px 16px;
-          display:flex;align-items:center;justify-content:space-between;gap:10px;
-          box-shadow:0 2px 8px rgba(0,0,0,0.06);
-          transition:.2s;
-        ">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <div style="
-              width:36px;height:36px;border-radius:50%;
-              background:#d4d4d4;
-              display:flex;align-items:center;justify-content:center;
-              font-size:18px;flex-shrink:0;
-            ">📢</div>
-            <div style="min-width:0;">
-              <div style="font-family:'Noto Serif Thai',serif;font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                พื้นที่ประกาศข่าวสมาชิก
-              </div>
-              <div style="font-size:13px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                แจ้งข่าว ประกาศสิทธิประโยชน์ (สมัครใช้งานครั้งแรกที่ปุ่มด้านขวามือ)
-              </div>
-            </div>
-          </div>
-          <div style="
-            padding:6px 12px;background:#7a0019;
-            border-radius:999px;color:#fff;font-size:12px;
-            white-space:nowrap;font-weight:500;flex-shrink:0;
-          ">เข้าใช้งาน →</div>
-        </div>
-      </a>
-      <a href="news-login.html?register=1" style="text-decoration:none;flex-shrink:0;">
-        <div style="
-          background:#e8e8e8;
-          border:1px solid #d0d0d0;
-          border-radius:14px;padding:14px 16px;
-          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-          box-shadow:0 2px 8px rgba(0,0,0,0.06);
-          transition:.2s;height:100%;
-        ">
-          <div style="font-size:18px;">✍️</div>
-          <div style="font-size:11px;color:#555;font-weight:500;white-space:nowrap;">สมัครใช้งาน</div>
-          <div style="font-size:10px;color:#888;white-space:nowrap;">ครั้งแรก</div>
-        </div>
-      </a>
-    </div>
-
-    <section class="panel" id="calendar">
-        <div class="panel-head">
-          <div class="panel-title">ปฏิทินงานที่กำลังจะมาถึง</div>
-          <span class="panel-more">รายการใกล้ถึง</span>
-        </div>
-        <div class="calendar-list" id="calendarList">กำลังโหลดปฏิทิน...</div>
-      </section>
-  </main>
+<section class="panel" id="announcements"><div class="panel-head"><h2 class="panel-title">ข่าวสารและประกาศล่าสุด</h2></div><div class="news-grid" id="newsList" aria-live="polite">กำลังโหลดประกาศ...</div></section>
+<div><a class="nav-link" href="https://script.google.com/macros/s/AKfycbx4wGnwlQ2gzEWMRCTBP5okWP_X3gyTGmoM92XvorWOXtxkkwrsSo4k8Kr5me88MUQR3Q/exec" target="_blank" rel="noopener noreferrer">ผู้ดูแลระบบ</a></div>
+</main>
 
   <footer class="footer">
     <div class="footer-left">
@@ -599,62 +545,33 @@ body::before{
 </div>
 
 <script>
-const CALENDAR_API_URL = "https://script.google.com/macros/s/AKfycbxNd5R2Fnf7omB38B3SpAc2Pv8eK40kREPFafpawodjhpcKEDmLCvYUiWVXnM3sezjq/exec";
+const NEWS_API_URL = "https://script.google.com/macros/s/AKfycbx4wGnwlQ2gzEWMRCTBP5okWP_X3gyTGmoM92XvorWOXtxkkwrsSo4k8Kr5me88MUQR3Q/exec";
 async function loadJSON(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`Failed to load ${path}`);
   return await response.json();
 }
 
-function formatThaiDate(dateString) {
-  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-  const date = new Date(dateString);
-  if (isNaN(date)) return dateString;
-  return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear() + 543}`;
-}
-
-function formatThaiTime(dateString) {
-  const date = new Date(dateString);
-  if (isNaN(date)) return 'ทั้งวัน';
-  return date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-}
-
-async function loadGoogleCalendar() {
-  const el = document.getElementById("calendarList");
-  if (!el) return;
-  el.innerHTML = "กำลังโหลดปฏิทิน...";
-  try {
-    const res = await fetch(CALENDAR_API_URL + "?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error("Calendar API error");
-    const events = await res.json();
-    if (!Array.isArray(events) || !events.length) { el.innerHTML = '<div class="empty-note">ยังไม่มีกำหนดการในปฏิทิน</div>'; return; }
-    el.innerHTML = "";
-    events.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "calendar-item";
-      const fields = [
-        ['div','calendar-date',formatThaiDate(item.start)],
-        ['div','calendar-time',formatThaiTime(item.start)+(item.location ? ' • '+item.location : '')],
-        ['h3','',item.title || ''],
-        ['p','',item.description || 'รายละเอียดเพิ่มเติมอยู่ในปฏิทินกลางของศาลเจ้า']
-      ];
-      fields.forEach(([tag,cls,value]) => {
-        const node = document.createElement(tag);
-        node.className = cls;
-        node.textContent = value;
-        card.appendChild(node);
-      });
-      el.appendChild(card);
-    });
-  } catch (err) {
-    el.textContent = 'โหลดปฏิทินไม่สำเร็จ ';
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.className = 'nav-link';
-    retry.textContent = 'ลองใหม่';
-    retry.addEventListener('click', loadGoogleCalendar);
-    el.appendChild(retry);
-  }
+async function loadAnnouncements() {
+ const el=document.getElementById('newsList');
+ el.textContent='กำลังโหลดประกาศ...';
+ try {
+ const res=await fetch(NEWS_API_URL+'?action=news',{cache:'no-store'});
+ if(!res.ok) throw Error('API');
+ const data=await res.json();
+ if(!data.ok || !Array.isArray(data.news)) throw Error('Invalid response');
+ el.replaceChildren();
+ const news=data.news.filter(n=>n.published===true);
+ if(!news.length) el.textContent='ยังไม่มีประกาศ';
+ for(const n of news){
+ const card=document.createElement('article');card.className='news-card';
+ const h=document.createElement('h3');h.textContent=(n.pinned?'📌 ':'')+n.title;
+ const p=document.createElement('p');p.textContent=n.body;p.style.whiteSpace='pre-wrap';
+ card.append(h,p);
+ if(n.attachment){try{const u=new URL(n.attachment);if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='เปิดเอกสารแนบ';card.append(a);}}catch(e){}}
+ el.append(card);
+ }
+ }catch(e){el.textContent='ไม่สามารถโหลดประกาศได้ ';const b=document.createElement('button');b.className='nav-link';b.textContent='ลองใหม่';b.onclick=loadAnnouncements;el.append(b);}
 }
 
 async function initPage() {
@@ -697,7 +614,7 @@ async function initPage() {
 
 window.addEventListener('DOMContentLoaded', async () => {
   await initPage();
-  loadGoogleCalendar();
+  loadAnnouncements();
 });
 </script>
 </body>
