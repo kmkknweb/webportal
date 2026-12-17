@@ -240,7 +240,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
   </div>
   <div id="tab-board" class="tab-pane active">
     <div style="margin-top:18px">
-      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();setPlanMode(false)">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));setPlanMode(true)">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
+      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();setPlanMode(false)">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));setPlanMode(true)">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="exportTasksPDF('ALL')">PDF รายงานรวม</button></div><div class="toolbar">
         <input id="searchInput" type="search" placeholder="🔍 ค้นหาชื่อกิจกรรม / ทีม / ผู้รับผิดชอบ" oninput="renderBoard()">
         <select id="statusFilter" onchange="renderBoard()"><option value="">ทุกสถานะ</option><option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>เสร็จแล้ว</option><option>ยกเลิก</option></select>
         <select id="teamFilter" onchange="renderBoard()"><option value="">ทุกทีม</option></select>
@@ -502,7 +502,7 @@ function renderActivity(a){
   const progress=counted.length?Math.round(doneCount*100/counted.length):0;
   const supHtml=related.length?related.map(s=>{
     const lineUrl=buildLineUrl(buildBoardTaskMsg(a,s));
-    return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select ${s.status==='ยกเลิก'||['ยกเลิก','เสร็จแล้ว'].includes(a.status)?'disabled':''} onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(s.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
+    return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select ${s.status==='ยกเลิก'||['ยกเลิก','เสร็จแล้ว'].includes(a.status)?'disabled':''} onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(s.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a><button class="btn btn-outline btn-sm" data-a="${esc(a.activityId)}" data-r="${esc(s.requestId)}" onclick="exportTasksPDF(this.dataset.a,this.dataset.r)">PDF งานนี้</button></div></div>`;
   }).join(''):'<div class="support-item"><div class="meta">ยังไม่มีรายการงาน</div></div>';
   const actShareUrl=buildLineUrl(buildActivitySummaryMsg(a,supportItems.filter(s=>s.activityId===a.activityId)));
   return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select ${a.status==='ยกเลิก'?'disabled':''} onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(a.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a><button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="exportTasksPDF(this.dataset.activityId)">PDF</button>${['เสร็จแล้ว','ยกเลิก'].includes(a.status)?'':`<button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="addExistingTask(this.dataset.activityId)">+ เพิ่มงานย่อย</button>`}</div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${counted.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
@@ -554,29 +554,18 @@ async function gas(action,data){
   return json.data;
 }
 
-function exportTasksPDF(activityId){
+function exportTasksPDF(activityId,requestId){
   const a=activityId?activities.find(x=>x.activityId===activityId):null;
-  const pdfTasks=a?supportItems.filter(t=>t.activityId===activityId).map(t=>({team:t.requestTeam,taskTitle:t.requestTitle,taskDetail:t.requestDetail,priority:t.priority,deadline:t.deadline})):currentTasks;
-  if(!a && (!pdfTasks || !pdfTasks.length)){
-    toast('ยังไม่มีรายการงานสำหรับทำ PDF');
-    return;
-  }
-
-  const actName = (a?a.activityName:document.getElementById('actName').value) || 'กิจกรรม';
-  const actDate = (a?a.eventDate:document.getElementById('actDate').value) || '-';
-  const ownerTeam = (a?a.ownerTeam:document.getElementById('actOwnerTeam').value) || '-';
-  const ownerName = (a?a.ownerName:document.getElementById('actOwner').value) || '-';
-  const note = (a?a.note:document.getElementById('actNote').value) || '';
-  const approver = (a?a.approver:document.getElementById('approverName').value) || '-';
-  const approveDate = (a?a.approveDate:document.getElementById('approveDate').value) || '-';
-
+  const pdfTasks=(a?supportItems.filter(t=>t.activityId===activityId&&(!requestId||t.requestId===requestId)):activityId==='ALL'?supportItems:currentTasks).map(t=>({team:t.requestTeam||t.team,taskTitle:t.requestTitle||t.taskTitle,taskDetail:(activityId==='ALL'?(t.activityName||'')+' · ':'')+(t.requestDetail||t.taskDetail||''),priority:t.priority,deadline:t.deadline,status:t.status}));
+  const actName=a?a.activityName+(requestId?' — '+(pdfTasks[0]?.taskTitle||'งานย่อย'):''):'รายงานภาพรวมกิจกรรม';
+  const actDate=a?.eventDate||'-',ownerTeam=a?.ownerTeam||'-',ownerName=a?.ownerName||'-',note=a?.note||'';
   const rows = pdfTasks.map((t,i)=>`
     <tr>
       <td>${i+1}</td>
       <td>${esc(t.team || '-')}</td>
       <td><b>${esc(t.taskTitle || '-')}</b></td>
       <td>${esc(t.taskDetail || '-')}</td>
-      <td>${esc(t.priority || '-')}</td>
+      <td>${esc(t.priority || '-')}<br>${esc(t.status || '-')}</td>
       <td>${esc(t.deadline || '-')}</td>
     </tr>
   `).join('');
@@ -634,7 +623,7 @@ tr{break-inside:avoid}
           <th style="width:17%">ฝ่าย/ทีม</th>
           <th style="width:23%">หัวข้องาน</th>
           <th>รายละเอียด</th>
-          <th style="width:10%">สำคัญ</th>
+          <th style="width:10%">สำคัญ / สถานะ</th>
           <th style="width:15%">กำหนด</th>
         </tr>
       </thead>
