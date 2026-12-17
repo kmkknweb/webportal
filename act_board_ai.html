@@ -195,7 +195,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
       <span class="ai-badge">ระบบบริหารงานสมาคม</span>
     </div>
   </section>
-  <div class="tab-bar">
+  <div class="tab-bar"><button class="tab-btn" id="tabAdminBtn" onclick="openAdmin()">ผู้ดูแลระบบ</button>
     <button class="tab-btn" id="tabPlanBtn" onclick="switchTab('plan',this)">สร้างงาน / AI วางแผน</button>
     <button class="tab-btn active" id="tabBoardBtn" onclick="switchTab('board',this)">ภาพรวมและติดตามงาน</button>
   </div>
@@ -250,15 +250,15 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
   </div>
   <div id="tab-board" class="tab-pane active">
     <div style="margin-top:18px">
-      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();addTask();document.getElementById('dispatchBox').style.display='block'">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'))">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
+      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();renderTaskTable();document.getElementById('dispatchBox').style.display='block'">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'))">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
         <input id="searchInput" type="search" placeholder="🔍 ค้นหาชื่อกิจกรรม / ทีม / ผู้รับผิดชอบ" oninput="renderBoard()">
-        <select id="statusFilter" onchange="renderBoard()"><option value="">ทุกสถานะ</option><option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>เสร็จแล้ว</option></select>
+        <select id="statusFilter" onchange="renderBoard()"><option value="">ทุกสถานะ</option><option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>เสร็จแล้ว</option><option>ยกเลิก</option></select>
         <select id="teamFilter" onchange="renderBoard()"><option value="">ทุกทีม</option></select>
         <button class="btn btn-primary btn-sm" onclick="loadBoardData()" style="white-space:nowrap">🔄 โหลดใหม่</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
         <button class="tab-btn active" id="bCurrent" onclick="setBoard('current')" style="font-size:13px;padding:7px 16px">งานปัจจุบัน</button>
-        <button class="tab-btn" id="bOld" onclick="setBoard('old')" style="font-size:13px;padding:7px 16px">งานที่เสร็จแล้ว</button>
+        <button class="tab-btn" id="bOld" onclick="setBoard('old')" style="font-size:13px;padding:7px 16px">งานเสร็จ / ยกเลิก</button>
       </div>
       <div id="boardArea"><div class="loading-box"><div class="spinner"></div><div>กำลังโหลด...</div></div></div>
       <div id="showMoreRow" style="text-align:center;margin-top:10px;display:none">
@@ -266,11 +266,12 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
       </div>
     </div>
   </div>
-</main>
-<dialog id="taskReviewDialog" aria-label="ตรวจสอบรายละเอียดงาน"></dialog><div id="toast" class="toast"></div>
+<section id="tab-admin" class="tab-pane"><div class="card" id="adminArea"></div></section></main>
+<dialog id="adminDialog" style="width:min(560px,95%);max-height:90dvh;overflow:auto;border:1px solid #ddd;border-radius:12px"></dialog><dialog id="taskReviewDialog" aria-label="ตรวจสอบรายละเอียดงาน"></dialog><div id="toast" class="toast"></div>
 <script>
 const GAS_URL='https://script.google.com/macros/s/AKfycbyZQurV-VI3wjVoI8il3notWNmBzUVRDauiI5CqYLtypODwB8E_WemiyWUbZbRfGlRMMw/exec';
 // ---- ข้อมูลทีมและสถานะ: ดึงจาก Google Sheet (เหมือน act_board.html) ----
+let adminToken="";
 let TEAMS=[];
 const TEAM_COLORS_DEFAULT=["#4a90d9","#9f1d1d","#e07b1a","#5b4fcf","#d43a7a","#2e9d62","#c79a37","#e53935","#546e7a","#00838f","#6d4c41","#558b2f"];
 let TEAM_COLORS={};
@@ -282,13 +283,13 @@ function fillDropdowns(){
   const sel=document.getElementById('actOwnerTeam');
   const prevOwner=sel.value;
   sel.innerHTML='<option value="">เลือกทีมแม่งาน</option>';
-  TEAMS.forEach(t=>sel.innerHTML+=`<option value="${t}"${t===prevOwner?' selected':''}>${t}</option>`);
+  TEAMS.forEach(t=>sel.innerHTML+=`<option value="${esc(t)}"${t===prevOwner?' selected':''}>${esc(t)}</option>`);
 
   // teamFilter dropdown (กระดานกิจกรรม)
   const tf=document.getElementById('teamFilter');
   const prevTeam=tf.value;
   tf.innerHTML='<option value="">ทุกทีม</option>';
-  TEAMS.forEach(t=>tf.innerHTML+=`<option value="${t}"${t===prevTeam?' selected':''}>${t}</option>`);
+  TEAMS.forEach(t=>tf.innerHTML+=`<option value="${esc(t)}"${t===prevTeam?' selected':''}>${esc(t)}</option>`);
 }
 
 document.addEventListener('DOMContentLoaded',async()=>{
@@ -297,7 +298,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   // โหลดข้อมูลทีม+สถานะจาก Sheet ก่อน แล้ว fill dropdown
   await loadBoardData();
 });
-function today(){return new Date().toISOString().split('T')[0]}
+function today(){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok"}).format(new Date())}
 function switchTab(name,btn){
   document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
@@ -337,7 +338,7 @@ function renderRows(){
  const groups=new Map();currentTasks.forEach((t,i)=>{const key=t.team||'ยังไม่ระบุฝ่าย';if(!groups.has(key))groups.set(key,[]);groups.get(key).push({t,i})});
  tb.innerHTML=Array.from(groups,([team,rows])=>`<section class="review-group"><h3>${esc(team)} · ${rows.length} งาน</h3>${rows.map(({t,i})=>`<button type="button" class="review-row" onclick="openTaskReview(${i})"><span><strong>${esc(t.taskTitle||'ยังไม่ระบุชื่องาน')}</strong><small>${esc(t.deadline||'ไม่ระบุกำหนด')} · ${esc(t.priority||'กลาง')}</small></span><span class="review-state">${reviewedTasks.has(i)?'✓ ตรวจแล้ว':'ตรวจสอบ ›'}</span></button>`).join('')}</section>`).join('');
  document.getElementById('reviewCount').textContent='ตรวจสอบแล้ว '+reviewedTasks.size+' / '+currentTasks.length+' งาน · กดแต่ละรายการเพื่อดูรายละเอียด';
- document.getElementById('dispatchBtn').disabled=!currentTasks.length||reviewedTasks.size!==currentTasks.length;
+ document.getElementById('dispatchBtn').disabled=reviewedTasks.size!==currentTasks.length;
 }
 function openTaskReview(i){
  const t=currentTasks[i],d=document.getElementById('taskReviewDialog');
@@ -379,11 +380,11 @@ async function dispatchAll(){
  if(reviewedTasks.size!==currentTasks.length){toast("กรุณาตรวจสอบงานทุกงานก่อนอนุมัติ");return;}
   const actName=document.getElementById('actName').value.trim();
   if(!actName){toast('กรุณาระบุชื่อกิจกรรม');return}
-  if(!currentTasks.length){toast('ไม่มีรายการงาน');return}
+  if(!document.getElementById('actOwnerTeam').value){toast('กรุณาเลือกทีมแม่งาน');return}
   const btn=document.getElementById('dispatchBtn');
   btn.disabled=true;btn.textContent='⏳ กำลังบันทึก...';
   const payload={activity:{activityName:actName,eventDate:document.getElementById('actDate').value,ownerTeam:document.getElementById('actOwnerTeam').value,ownerName:document.getElementById('actOwner').value,note:document.getElementById('actNote').value,approver:document.getElementById('approverName').value,approveDate:document.getElementById('approveDate').value},tasks:currentTasks,options:{notifySheet:document.getElementById('notifySheet').checked}};
-  try{await gas('dispatchActivity',payload);toast('✅ บันทึกสำเร็จ');showSummary(payload.activity)}
+  try{const result=await gas('dispatchActivity',payload);toast(result.saved===false?'จัดทำแผนโดยไม่บันทึก':'บันทึกสำเร็จ');showSummary(payload.activity)}
   catch(err){toast('⚠️ '+(err.message||'เกิดข้อผิดพลาด'))}
   finally{btn.disabled=reviewedTasks.size!==currentTasks.length;btn.textContent='✅ อนุมัติและบันทึก'}
 }
@@ -399,7 +400,7 @@ function showSummary(act){
   document.getElementById('dispatchBox').style.display='none';
 }
 function resetPlan(){
-  currentTasks=[];
+  currentTasks=[];reviewedTasks.clear();
   ['aiPrompt','actName','actOwner','actNote'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('actOwnerTeam').value='';
   document.getElementById('actDate').value=today();
@@ -459,7 +460,7 @@ function renderBoard(){
   const sf=document.getElementById('statusFilter').value;
   const tf=document.getElementById('teamFilter').value;
   let filtered=activities.filter(a=>{
-    const done=a.status==='เสร็จแล้ว';
+    const done=['เสร็จแล้ว','ยกเลิก'].includes(a.status);
     if(boardTab==='current'&&done)return false;
     if(boardTab==='old'&&!done)return false;
     if(sf&&a.status!==sf)return false;
@@ -484,10 +485,10 @@ function renderActivity(a){
   const progress=related.length?Math.round(doneCount*100/related.length):0;
   const supHtml=related.length?related.map(s=>{
     const lineUrl=buildLineUrl(buildBoardTaskMsg(a,s));
-    return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
+    return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.filter(st=>st!=='ยกเลิก').map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
   }).join(''):'<div class="support-item"><div class="meta">ยังไม่มีรายการงาน</div></div>';
   const actShareUrl=buildLineUrl(buildActivitySummaryMsg(a,supportItems.filter(s=>s.activityId===a.activityId)));
-  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a></div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${related.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
+  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a></div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${related.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
 }
 function buildBoardTaskMsg(activity,task){
   const pri=task.priority==='สูง'?'🔴':task.priority==='กลาง'?'🟡':'🟢';
@@ -523,7 +524,7 @@ async function gas(action,data){
     },
     body:JSON.stringify({
       action:action,
-      data:data
+      data:{...data,...(adminToken?{token:adminToken}:{})}
     })
   });
 
@@ -645,6 +646,49 @@ tr{break-inside:avoid}
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function adminForm(title,fields,submit){
+ const d=document.getElementById('adminDialog');d.replaceChildren();
+ const h=document.createElement('h2');h.textContent=title;d.append(h);
+ const f=document.createElement('form');
+ for(const [key,label,value,type] of fields){const l=document.createElement('label');l.textContent=label;const el=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')el.type=type||'text';el.name=key;el.value=value||'';l.append(el);f.append(l);}
+ const b=document.createElement('button');b.className='btn btn-primary';b.textContent='ยืนยัน';f.append(b);
+ const c=document.createElement('button');c.type='button';c.className='btn btn-outline';c.textContent='ปิด';c.onclick=()=>d.close();f.append(c);
+ f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await submit(Object.fromEntries(new FormData(f)));d.close()}catch(err){alert(err.message)}finally{b.disabled=false}};
+ d.append(f);d.showModal();
+}
+async function openAdmin(){
+ if(!adminToken){adminForm('เข้าสู่ระบบผู้ดูแล',[['token','รหัส Admin','','password']],async v=>{if(!v.token)throw Error('กรุณาระบุรหัส');adminToken=v.token;try{const r=await gas('getRole',{});if(r.role!=='admin')throw Error('Backend ใหม่ยังไม่พร้อม');await showAdmin()}catch(e){adminToken='';throw e}});return}
+ await showAdmin();
+}
+async function showAdmin(){
+ switchTab('admin',document.getElementById('tabAdminBtn'));
+ const area=document.getElementById('adminArea');area.textContent='กำลังโหลดข้อมูลผู้ดูแล...';
+ try{
+ const [teams,settings,board]=await Promise.all([gas('getAdminTeams',{}),gas('getSettings',{}),gas('getBoardData',{})]);
+ activities=board.activities||[];supportItems=board.supportRequests||[];
+ area.innerHTML='<h2>จัดการระบบ</h2><div class="quick-actions"><button class="btn btn-outline" id="adminLogout">ออกจากระบบ</button><button class="btn btn-outline" id="adminHistory">ประวัติงาน</button><button class="btn btn-outline" id="adminSettings">ตั้งค่า AI</button></div><h3>ฝ่ายและหน้าที่</h3><button class="btn btn-primary btn-sm" id="adminAddTeam">+ เพิ่มฝ่าย</button><div id="adminTeams"></div><h3>จัดการกิจกรรมและงานย่อย</h3><div id="adminRecords"></div>';
+ area.querySelector('#adminLogout').onclick=()=>{adminToken='';area.replaceChildren();switchTab('board',document.getElementById('tabBoardBtn'))};
+ area.querySelector('#adminSettings').onclick=()=>adminForm('ตั้งค่า AI',[['aiDailyLimit','จำนวนต่อวัน',settings.aiDailyLimit,'number'],['aiMinuteLimit','จำนวนต่อนาที',settings.aiMinuteLimit,'number'],['aiInstructions','คำแนะนำเพิ่มเติม',settings.aiInstructions,'textarea']],async v=>{await gas('saveSettings',v);await showAdmin()});
+ area.querySelector('#adminHistory').onclick=async()=>{try{const rows=await gas('getHistory',{});const d=document.getElementById('adminDialog');d.replaceChildren();const close=document.createElement('button');close.textContent='ปิด';close.onclick=()=>d.close();d.append(close);for(const row of rows.slice(0,100)){const p=document.createElement('p');p.textContent=[row.timestamp,row.action,row.recordId,row.reason].join(' · ');d.append(p)}d.showModal()}catch(e){alert(e.message)}};
+ const editTeam=t=>adminForm('ข้อมูลฝ่าย',[['teamName','ชื่อฝ่าย',t.teamName],['leader','หัวหน้าฝ่าย',t.leader],['contact','ติดต่อ',t.contact],['duties','หน้าที่',t.duties,'textarea']],async v=>{if(t.teamName&&v.teamName!==t.teamName)throw Error('ไม่สามารถเปลี่ยนชื่อฝ่ายเดิมได้');await gas('saveTeam',v);await showAdmin()});
+ area.querySelector('#adminAddTeam').onclick=()=>editTeam({});
+ const list=area.querySelector('#adminTeams');for(const t of teams){const b=document.createElement('button');b.className='review-row';b.textContent=t.teamName+' · '+(t.leader||'ยังไม่ระบุหัวหน้า');b.onclick=()=>editTeam(t);list.append(b)}
+ const records=area.querySelector('#adminRecords');
+ for(const a of activities){const section=document.createElement('section');section.className='activity-card';adminRecordRow(section,'activity',a);for(const t of supportItems.filter(t=>t.activityId===a.activityId))adminRecordRow(section,'task',t);records.append(section)}
+ }catch(e){area.textContent=e.message;const b=document.createElement('button');b.textContent='ออกจากระบบ';b.onclick=()=>{adminToken='';switchTab('board',document.getElementById('tabBoardBtn'))};area.append(b)}
+}
+function adminRecordRow(parent,kind,r){
+ const id=kind==='activity'?r.activityId:r.requestId;
+ const title=kind==='activity'?r.activityName:r.requestTitle;
+ const row=document.createElement('div');row.className='support-list';const h=document.createElement('strong');h.textContent=(kind==='task'?'↳ ':'')+title+' · '+r.status;row.append(h);
+ const actions=document.createElement('div');actions.className='act-actions';row.append(actions);
+ const button=(label,fn)=>{const b=document.createElement('button');b.className='btn btn-outline btn-sm';b.textContent=label;b.onclick=fn;actions.append(b)};
+ button('แก้ไข',()=>adminForm('แก้ไข '+title,kind==='activity'?[['activityName','ชื่อ',r.activityName],['eventDate','วันที่',r.eventDate,'date'],['ownerTeam','ทีมแม่งาน',r.ownerTeam],['ownerName','ผู้รับผิดชอบ',r.ownerName],['approver','ผู้อนุมัติ',r.approver],['approveDate','วันที่อนุมัติ',r.approveDate,'date'],['note','หมายเหตุ',r.note,'textarea']]:[['requestTitle','ชื่องาน',r.requestTitle],['requestTeam','ฝ่าย',r.requestTeam],['requestDetail','รายละเอียด',r.requestDetail,'textarea'],['priority','ความสำคัญ',r.priority],['deadline','กำหนดเสร็จ',r.deadline]],async fields=>{await gas('updateRecord',{kind,id,fields});await showAdmin()}));
+ const mutate=(action,label)=>adminForm(label+' '+title,[['reason','เหตุผล','','textarea'],...(action==='deleteRecord'?[['confirmId','พิมพ์รหัสเพื่อยืนยัน: '+id,'']]:[])],async v=>{await gas(action,{kind,id,...v});await showAdmin()});
+ if(r.status==='ยกเลิก'){button('กู้คืน',()=>mutate('restoreRecord','กู้คืน'));button('ลบถาวร',()=>mutate('deleteRecord','ลบถาวร'))}else button('ยกเลิก',()=>mutate('cancelRecord','ยกเลิก'));
+ parent.append(row);
+}
 </script>
 </body>
 </html>
