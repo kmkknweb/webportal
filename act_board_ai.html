@@ -185,7 +185,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
 .review-group{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.review-group h3{margin:0;padding:10px 12px;background:#f5eee3;font-size:14px;color:var(--primary)}.review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:white;border:0;border-top:1px solid var(--line);padding:14px 12px;cursor:pointer;color:var(--text);min-height:64px}.review-row strong{display:block;overflow-wrap:anywhere;font-size:14px}.review-row small{display:block;color:var(--muted);margin-top:5px}.review-state{font-size:12px;color:var(--primary);flex-shrink:0}#taskReviewDialog{width:min(560px,calc(100% - 20px));max-height:90dvh;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text);overflow:auto}#taskReviewDialog::backdrop{background:#0007}.review-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.review-modal-head h2{font-size:18px;margin:0}#reviewForm label{margin-bottom:12px}#reviewForm input,#reviewForm select,#reviewForm textarea{font-size:16px;margin-top:4px}.review-modal-actions{display:flex;gap:8px;position:sticky;bottom:0;background:white;padding:10px 0}.review-modal-actions .btn{min-height:44px}.review-modal-actions .btn-outline{flex:1}.review-modal-actions .btn-primary{flex:2}
 </style><style>
 :root{--text:#25211e;--muted:#514a43}body{font-weight:500}label,.meta,.org-name,.metric small,.review-row small{color:var(--muted);font-weight:500}input,select,textarea{font-weight:500}input::placeholder,textarea::placeholder{color:#655e56;opacity:1}.hero p{opacity:1}.admin-accordion{border:1px solid #d8cfc3;border-radius:10px;margin:9px 0;background:#fff;overflow:hidden}.admin-accordion>summary{display:flex;align-items:center;gap:12px;padding:15px;list-style:none;color:#391b20;min-height:62px}.admin-accordion>summary::-webkit-details-marker{display:none}.admin-accordion>summary:after{content:'⌄';font-size:22px;margin-left:auto}.admin-accordion[open]>summary:after{content:'⌃'}.admin-accordion>summary strong{flex:1;overflow-wrap:anywhere;font-size:16px}.admin-accordion>summary small{color:#514a43;font-weight:600}.admin-accordion[open]>summary{background:#f5eee6}.admin-accordion-body{padding:12px 16px}.admin-accordion-body h4{margin:18px 0 4px;color:#791e2b}#adminDialog{padding:22px;color:#25211e;box-shadow:0 16px 60px #0003}#adminDialog::backdrop{background:#211a1a80}#adminDialog label{margin-bottom:14px}#adminDialog form>.btn{margin-top:8px}#adminDialog h2{font-size:20px;margin-top:0}@media(max-width:600px){.admin-accordion>summary{flex-wrap:wrap;gap:5px}.admin-accordion>summary strong{flex-basis:75%}.admin-accordion>summary small{font-size:12px}}
-</style><style>.overview{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:800px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>#adminArea [hidden]{display:none!important}#adminArea section{margin-top:16px}#adminArea .support-list{margin:10px 0}#adminArea pre{font:inherit;font-size:12px;padding:12px;background:#f8f7f4}#adminNav{flex-wrap:wrap}</style><style>.password-wrap{position:relative;display:flex;align-items:center;width:100%}.password-wrap input{width:100%;padding-right:48px!important}.password-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#514a43;display:grid;place-items:center;width:40px;height:40px;cursor:pointer}</style></head>
+</style><style>.overview{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:800px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>#adminArea [hidden]{display:none!important}#adminArea section{margin-top:16px}#adminArea .support-list{margin:10px 0}#adminArea pre{font:inherit;font-size:12px;padding:12px;background:#f8f7f4}#adminNav{flex-wrap:wrap}</style><style>.password-wrap{position:relative;display:flex;align-items:center;width:100%}.password-wrap input{width:100%;padding-right:48px!important}.password-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#514a43;display:grid;place-items:center;width:40px;height:40px;cursor:pointer}</style><style>@media(max-width:760px){#tab-plan .card{padding:14px}#tab-plan .field{margin-bottom:10px}#tab-plan input:not([type=hidden]),#tab-plan select,#tab-plan textarea{font-size:16px}#tab-plan .quick-actions{gap:8px}#tab-plan .quick-actions .btn{flex:1;min-height:44px}#tab-plan .card-title{margin-bottom:10px}#tab-plan .two-col{gap:12px}}</style></head>
 <body>
 <header>
   <section class="hero">
@@ -231,22 +231,10 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
             <div style="font-size:13px">พิมพ์ชื่องานแล้วกด "ให้ AI วิเคราะห์"<br>AI จะแตกรายการงานและมอบหมายทีมให้</div>
           </div>
         </div>
-        <div class="dispatch-box" id="dispatchBox" style="display:none">
-          <div style="margin-top:8px">
-            <div class="two-field" style="margin-bottom:10px">
-              <div class="field" style="margin:0"><label>แม่งานผู้อนุมัติ</label><input id="approverName" placeholder="ชื่อผู้อนุมัติ"></div>
-              <div class="field" style="margin:0"><label>วันที่อนุมัติ</label><input id="approveDate" type="date"></div>
-            </div>
-            <label class="notify-opt"><input type="checkbox" id="notifySheet" checked>
-              <div><div class="notify-label">📊 บันทึกลง Google Sheet</div><div class="notify-sub">บันทึกกิจกรรมและรายการงานทั้งหมด</div></div>
-            </label>
-            <div class="dispatch-actions">
-              <button class="btn btn-green" id="dispatchBtn" onclick="dispatchAll()">✅ อนุมัติและบันทึก</button>
-              <button class="btn btn-line" onclick="shareAllToLine()">📤 แชร์ทั้งหมดไป LINE</button>
-              <button class="btn btn-pdf" onclick="exportTasksPDF()">📄 บันทึก PDF งาน</button>
-            </div>
-          </div>
-        </div>
+        <div id="dispatchBox" style="display:none;margin-top:14px">
+<input type="hidden" id="approverName"><input type="hidden" id="approveDate"><input type="checkbox" id="notifySheet" checked hidden>
+<button class="btn btn-primary" id="dispatchBtn" style="width:100%;min-height:46px" onclick="dispatchAll()">บันทึกกิจกรรม</button>
+</div>
       </div>
     </div>
   </div>
@@ -364,7 +352,7 @@ function renderRows(){
  const tb=document.getElementById('taskBody');if(!tb)return;
  const groups=new Map();currentTasks.forEach((t,i)=>{const key=t.team||'ยังไม่ระบุฝ่าย';if(!groups.has(key))groups.set(key,[]);groups.get(key).push({t,i})});
  tb.innerHTML=Array.from(groups,([team,rows])=>`<section class="review-group"><h3>${esc(team)} · ${rows.length} งาน</h3>${rows.map(({t,i})=>`<button type="button" class="review-row" onclick="openTaskReview(${i})"><span><strong>${esc(t.taskTitle||'ยังไม่ระบุชื่องาน')}</strong><small>${esc(t.deadline||'ไม่ระบุกำหนด')} · ${esc(t.priority||'กลาง')}</small></span><span class="review-state">${reviewedTasks.has(i)?'✓ ตรวจแล้ว':'ตรวจสอบ ›'}</span></button>`).join('')}</section>`).join('');
- document.getElementById('reviewCount').textContent='ตรวจสอบแล้ว '+reviewedTasks.size+' / '+currentTasks.length+' งาน · กดแต่ละรายการเพื่อดูรายละเอียด';
+ document.getElementById('reviewCount').textContent=currentTasks.length?'ตรวจสอบแล้ว '+reviewedTasks.size+' / '+currentTasks.length+' งาน':'ยังไม่มีงานย่อย สามารถบันทึกกิจกรรมได้เลย';
  document.getElementById('dispatchBtn').disabled=reviewedTasks.size!==currentTasks.length;
 }
 function openTaskReview(i){
@@ -410,10 +398,12 @@ async function dispatchAll(){
   if(!document.getElementById('actOwnerTeam').value){toast('กรุณาเลือกทีมแม่งาน');return}
   const btn=document.getElementById('dispatchBtn');
   btn.disabled=true;btn.textContent='⏳ กำลังบันทึก...';
-  const payload={activity:{activityName:actName,eventDate:document.getElementById('actDate').value,ownerTeam:document.getElementById('actOwnerTeam').value,ownerName:document.getElementById('actOwner').value,note:document.getElementById('actNote').value,approver:document.getElementById('approverName').value,approveDate:document.getElementById('approveDate').value},tasks:currentTasks,options:{notifySheet:document.getElementById('notifySheet').checked}};
-  try{const result=await gas('dispatchActivity',payload);toast(result.saved===false?'จัดทำแผนโดยไม่บันทึก':'บันทึกสำเร็จ');showSummary(payload.activity)}
+  document.getElementById('approverName').value='';
+  document.getElementById('approveDate').value=today();
+  const payload={activity:{activityName:actName,eventDate:document.getElementById('actDate').value,ownerTeam:document.getElementById('actOwnerTeam').value,ownerName:document.getElementById('actOwner').value,note:document.getElementById('actNote').value,approver:document.getElementById('approverName').value,approveDate:document.getElementById('approveDate').value},tasks:currentTasks,options:{notifySheet:true}};
+  try{const result=await gas('dispatchActivity',payload);toast(result.saved===false?'จัดทำแผนโดยไม่บันทึก':'บันทึกสำเร็จ');resetPlan();switchTab('board',document.getElementById('tabBoardBtn'))}
   catch(err){toast('⚠️ '+(err.message||'เกิดข้อผิดพลาด'))}
-  finally{btn.disabled=reviewedTasks.size!==currentTasks.length;btn.textContent='✅ อนุมัติและบันทึก'}
+  finally{btn.disabled=reviewedTasks.size!==currentTasks.length;btn.textContent='บันทึกกิจกรรม'}
 }
 function showSummary(act){
   const byTeam={};
@@ -437,7 +427,7 @@ function resetPlan(){
 function setTaskArea(html){document.getElementById('taskArea').innerHTML=html}
 function updateTask(i,k,v){currentTasks[i][k]=v}
 function removeTask(i){currentTasks.splice(i,1);reviewedTasks.clear();renderRows();toast('ลบรายการแล้ว')}
-function addTask(){currentTasks.push({team:TEAMS[0]||'',taskTitle:'',taskDetail:'',priority:'กลาง',deadline:''});renderTaskTable()}
+function addTask(){currentTasks.push({team:'',taskTitle:'',taskDetail:'',priority:'กลาง',deadline:''});renderRows();openTaskReview(currentTasks.length-1)}
 async function loadBoardData(){
   document.getElementById('boardArea').innerHTML='<div class="loading-box"><div class="spinner"></div><div>กำลังโหลดข้อมูล...</div></div>';
   try{
@@ -515,7 +505,7 @@ function renderActivity(a){
     return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select ${s.status==='ยกเลิก'||['ยกเลิก','เสร็จแล้ว'].includes(a.status)?'disabled':''} onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(s.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
   }).join(''):'<div class="support-item"><div class="meta">ยังไม่มีรายการงาน</div></div>';
   const actShareUrl=buildLineUrl(buildActivitySummaryMsg(a,supportItems.filter(s=>s.activityId===a.activityId)));
-  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select ${a.status==='ยกเลิก'?'disabled':''} onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(a.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a>${['เสร็จแล้ว','ยกเลิก'].includes(a.status)?'':`<button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="addExistingTask(this.dataset.activityId)">+ เพิ่มงานย่อย</button>`}</div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${counted.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
+  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select ${a.status==='ยกเลิก'?'disabled':''} onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(a.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a><button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="exportTasksPDF(this.dataset.activityId)">PDF</button>${['เสร็จแล้ว','ยกเลิก'].includes(a.status)?'':`<button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="addExistingTask(this.dataset.activityId)">+ เพิ่มงานย่อย</button>`}</div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${counted.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
 }
 function buildBoardTaskMsg(activity,task){
   const pri=task.priority==='สูง'?'🔴':task.priority==='กลาง'?'🟡':'🟢';
@@ -564,21 +554,23 @@ async function gas(action,data){
   return json.data;
 }
 
-function exportTasksPDF(){
-  if(!currentTasks || !currentTasks.length){
+function exportTasksPDF(activityId){
+  const a=activityId?activities.find(x=>x.activityId===activityId):null;
+  const pdfTasks=a?supportItems.filter(t=>t.activityId===activityId).map(t=>({team:t.requestTeam,taskTitle:t.requestTitle,taskDetail:t.requestDetail,priority:t.priority,deadline:t.deadline})):currentTasks;
+  if(!a && (!pdfTasks || !pdfTasks.length)){
     toast('ยังไม่มีรายการงานสำหรับทำ PDF');
     return;
   }
 
-  const actName = document.getElementById('actName').value || 'กิจกรรม';
-  const actDate = document.getElementById('actDate').value || '-';
-  const ownerTeam = document.getElementById('actOwnerTeam').value || '-';
-  const ownerName = document.getElementById('actOwner').value || '-';
-  const note = document.getElementById('actNote').value || '';
-  const approver = document.getElementById('approverName').value || '-';
-  const approveDate = document.getElementById('approveDate').value || '-';
+  const actName = (a?a.activityName:document.getElementById('actName').value) || 'กิจกรรม';
+  const actDate = (a?a.eventDate:document.getElementById('actDate').value) || '-';
+  const ownerTeam = (a?a.ownerTeam:document.getElementById('actOwnerTeam').value) || '-';
+  const ownerName = (a?a.ownerName:document.getElementById('actOwner').value) || '-';
+  const note = (a?a.note:document.getElementById('actNote').value) || '';
+  const approver = (a?a.approver:document.getElementById('approverName').value) || '-';
+  const approveDate = (a?a.approveDate:document.getElementById('approveDate').value) || '-';
 
-  const rows = currentTasks.map((t,i)=>`
+  const rows = pdfTasks.map((t,i)=>`
     <tr>
       <td>${i+1}</td>
       <td>${esc(t.team || '-')}</td>
