@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>ผู้บริหาร สมาชิก และบุคลากร | สมาคมปึงเถ่ากงม่าขอนแก่น</title>
+<title>ผู้บริหาร คณะกรรมการ และบุคลากร | สมาคมปึงเถ่ากงม่าขอนแก่น</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet"/>
@@ -199,7 +199,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:600px){.topbar{height:64px;min-height:64px;padding:0 14px;gap:8px}.topbar .logo-ring,.topbar .logo,.topbar .logo-ring img,.topbar .logo img{width:48px;height:48px}.topbar .brand-title,.topbar .brand-name,.topbar .brand-text .name{font-size:13px!important}.topbar .brand-sub,.topbar .brand-text .sub{font-size:11px}.topbar .btn-back,.topbar .back-btn{font-size:11px;padding:8px}}
 .hero{max-width:1180px;margin:20px auto 0}.person-card{box-shadow:none}
 </style>
-</head>
+<style>
+#membersSection .table-wrap{max-height:380px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#membersSection th{position:sticky;top:0;z-index:1;background:#faf8f4}
+#memberSearch{border:1px solid #e6ded2;border-radius:8px;padding:8px 12px;min-width:0;max-width:100%;font-size:14px}
+#membersSection table{min-width:540px}
+@media(max-width:600px){.main{padding:16px 12px 32px}.panel{padding:12px}.hero{margin:12px;padding:16px}.hero-tools{width:100%}#membersSection .table-wrap{max-height:340px}#memberSearch{width:100%}#membersSection th,#membersSection td{padding:8px}}
+</style></head>
 <body>
 <div class="page">
   <header class="topbar">
@@ -212,7 +218,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     </a>
     <nav class="topbar-nav">
       <a class="nav-link" href="index.html">หน้าแรก</a>
-      <a class="nav-link active" href="people.html">ผู้บริหาร สมาชิก และบุคลากร</a>
+      <a class="nav-link active" href="people.html">ผู้บริหาร คณะกรรมการ และบุคลากร</a>
       <a class="nav-link" href="manuals.html">เอกสารองค์กร</a>
       <a class="nav-link" href="news.html">ข่าวสาร</a>
     </nav>
@@ -222,7 +228,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <section class="hero">
     <div class="hero-left">
       <div class="hero-eyebrow">People Directory</div>
-      <h1>ผู้บริหาร สมาชิก และบุคลากร</h1>
+      <h1>ผู้บริหาร คณะกรรมการ และบุคลากร</h1>
       <p>หน้านี้รวบรวมข้อมูลผู้บริหาร คณะกรรมการกิตติมศักดิ์ คณะที่ปรึกษากิตติมศักดิ์ และสมาชิกของสมาคม โดยสามารถเลือกดูแต่ละกลุ่มและค้นหาชื่อได้ในหน้าเดียว</p>
     </div>
     <div class="hero-tools">
@@ -272,13 +278,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
     <section class="panel" id="membersSection">
       <div class="panel-head">
-        <div class="panel-title">สมาชิก</div>
+        <div class="panel-title">รายชื่อสมาชิกทั้งหมด</div>
         <div class="panel-meta" id="membersMeta">0 รายการ</div>
       </div>
       <div class="member-tools">
-        <div class="member-count" id="membersCount">0 รายการ</div>
+        <div class="member-count" id="membersCount">กำลังโหลดข้อมูล…</div><input id="memberSearch" type="search" placeholder="ค้นหาชื่อ / ร้าน / เลขสมาชิก" aria-label="ค้นหาสมาชิก"/><span class="member-count">เลื่อนขึ้น–ลงเพื่อดูรายชื่อเพิ่มเติม</span>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="รายชื่อสมาชิก เลื่อนดูเพิ่มเติมได้">
         <table>
           <thead>
             <tr>
@@ -435,12 +441,13 @@ function renderMembers() {
   body.innerHTML = '';
 
   const q = normalize(currentSearch);
+  const localQ = normalize(document.getElementById('memberSearch').value);
   const filtered = members
-    .filter(x => matchesQuery([x.member_code, x.name, x.position, x.shop_name], q))
+    .filter(x => matchesQuery([x.member_code, x.name, x.position, x.shop_name], q) && matchesQuery([x.member_code, x.name, x.position, x.shop_name], localQ))
     .sort((a, b) => (a.name || '').localeCompare((b.name || ''), 'th'));
 
-  meta.textContent = `${filtered.length} รายการ`;
-  count.textContent = `${filtered.length} รายการ`;
+  meta.textContent = `ทั้งหมด ${members.length} คน`;
+  count.textContent = `แสดง ${filtered.length} จาก ${members.length} คน`;
   empty.classList.toggle('hidden', filtered.length > 0);
 
   filtered.forEach(item => {
@@ -505,6 +512,7 @@ async function initPage() {
     renderMembers();
   });
 
+  document.getElementById('memberSearch').addEventListener('input', renderMembers);
   renderCardSection(executives, 'executivesGrid', 'executivesEmpty', 'executivesMeta');
   renderCardSection(honorary, 'honoraryGrid', 'honoraryEmpty', 'honoraryMeta');
   renderCardSection(advisor, 'advisorGrid', 'advisorEmpty', 'advisorMeta');
