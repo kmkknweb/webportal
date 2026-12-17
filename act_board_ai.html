@@ -185,7 +185,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
 .review-group{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.review-group h3{margin:0;padding:10px 12px;background:#f5eee3;font-size:14px;color:var(--primary)}.review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:white;border:0;border-top:1px solid var(--line);padding:14px 12px;cursor:pointer;color:var(--text);min-height:64px}.review-row strong{display:block;overflow-wrap:anywhere;font-size:14px}.review-row small{display:block;color:var(--muted);margin-top:5px}.review-state{font-size:12px;color:var(--primary);flex-shrink:0}#taskReviewDialog{width:min(560px,calc(100% - 20px));max-height:90dvh;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text);overflow:auto}#taskReviewDialog::backdrop{background:#0007}.review-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.review-modal-head h2{font-size:18px;margin:0}#reviewForm label{margin-bottom:12px}#reviewForm input,#reviewForm select,#reviewForm textarea{font-size:16px;margin-top:4px}.review-modal-actions{display:flex;gap:8px;position:sticky;bottom:0;background:white;padding:10px 0}.review-modal-actions .btn{min-height:44px}.review-modal-actions .btn-outline{flex:1}.review-modal-actions .btn-primary{flex:2}
 </style><style>
 :root{--text:#25211e;--muted:#514a43}body{font-weight:500}label,.meta,.org-name,.metric small,.review-row small{color:var(--muted);font-weight:500}input,select,textarea{font-weight:500}input::placeholder,textarea::placeholder{color:#655e56;opacity:1}.hero p{opacity:1}.admin-accordion{border:1px solid #d8cfc3;border-radius:10px;margin:9px 0;background:#fff;overflow:hidden}.admin-accordion>summary{display:flex;align-items:center;gap:12px;padding:15px;list-style:none;color:#391b20;min-height:62px}.admin-accordion>summary::-webkit-details-marker{display:none}.admin-accordion>summary:after{content:'⌄';font-size:22px;margin-left:auto}.admin-accordion[open]>summary:after{content:'⌃'}.admin-accordion>summary strong{flex:1;overflow-wrap:anywhere;font-size:16px}.admin-accordion>summary small{color:#514a43;font-weight:600}.admin-accordion[open]>summary{background:#f5eee6}.admin-accordion-body{padding:12px 16px}.admin-accordion-body h4{margin:18px 0 4px;color:#791e2b}#adminDialog{padding:22px;color:#25211e;box-shadow:0 16px 60px #0003}#adminDialog::backdrop{background:#211a1a80}#adminDialog label{margin-bottom:14px}#adminDialog form>.btn{margin-top:8px}#adminDialog h2{font-size:20px;margin-top:0}@media(max-width:600px){.admin-accordion>summary{flex-wrap:wrap;gap:5px}.admin-accordion>summary strong{flex-basis:75%}.admin-accordion>summary small{font-size:12px}}
-</style></head>
+</style><style>.overview{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:800px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
 <body>
 <header>
   <section class="hero">
@@ -260,7 +260,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
       </div>
       <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
         <button class="tab-btn active" id="bCurrent" onclick="setBoard('current')" style="font-size:13px;padding:7px 16px">งานปัจจุบัน</button>
-        <button class="tab-btn" id="bOld" onclick="setBoard('old')" style="font-size:13px;padding:7px 16px">งานเสร็จ / ยกเลิก</button>
+        <button class="tab-btn" id="bOld" onclick="setBoard('old')" style="font-size:13px;padding:7px 16px">งานที่เสร็จแล้ว</button><button class="tab-btn" id="bCancelled" onclick="setBoard('cancelled')">งานยกเลิก</button>
       </div>
       <div id="boardArea"><div class="loading-box"><div class="spinner"></div><div>กำลังโหลด...</div></div></div>
       <div id="showMoreRow" style="text-align:center;margin-top:10px;display:none">
@@ -452,11 +452,11 @@ async function loadBoard(){
     activities=acts||[];supportItems=sups||[];renderBoard();
   }catch(err){document.getElementById('boardArea').innerHTML=`<div class="empty-state error-box"><div class="emo">❌</div><div>${esc(err.message)}</div></div>`}
 }
-function setBoard(tab){boardTab=tab;showMore=false;document.getElementById('bCurrent').classList.toggle('active',tab==='current');document.getElementById('bOld').classList.toggle('active',tab==='old');renderBoard()}
+function setBoard(tab){boardTab=tab;showMore=false;document.getElementById('bCurrent').classList.toggle('active',tab==='current');document.getElementById('bOld').classList.toggle('active',tab==='old');document.getElementById('bCancelled').classList.toggle('active',tab==='cancelled');document.getElementById('statusFilter').value='';renderBoard()}
 function toggleShowMore(){showMore=!showMore;renderBoard()}
 function renderBoard(){
-  const counts=[activities.length,...['รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว'].map(st=>activities.filter(a=>(a.status||'รอดำเนินการ')===st).length)];
-  document.getElementById('overview').innerHTML=['กิจกรรมทั้งหมด','รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว'].map((label,i)=>'<div class="metric"><small>'+label+'</small><strong>'+counts[i]+'</strong></div>').join('');
+  const counts=[activities.filter(a=>a.status!=='ยกเลิก').length,...['รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว','ยกเลิก'].map(st=>activities.filter(a=>(a.status||'รอดำเนินการ')===st).length)];
+  document.getElementById('overview').innerHTML=['กิจกรรมไม่รวมยกเลิก','รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว','ยกเลิก'].map((label,i)=>'<div class="metric"><small>'+label+'</small><strong>'+counts[i]+'</strong></div>').join('');
 
   const q=(document.getElementById('searchInput').value||'').toLowerCase();
   const sf=document.getElementById('statusFilter').value;
@@ -464,7 +464,8 @@ function renderBoard(){
   let filtered=activities.filter(a=>{
     const done=['เสร็จแล้ว','ยกเลิก'].includes(a.status);
     if(boardTab==='current'&&done)return false;
-    if(boardTab==='old'&&!done)return false;
+    if(boardTab==='old'&&a.status!=='เสร็จแล้ว')return false;
+    if(boardTab==='cancelled'&&a.status!=='ยกเลิก')return false;
     if(sf&&a.status!==sf)return false;
     if(tf){const rel=supportItems.filter(s=>s.activityId===a.activityId);if(!rel.some(s=>s.requestTeam===tf)&&a.ownerTeam!==tf)return false}
     if(q){const hay=[a.activityName,a.ownerTeam,a.ownerName].join(' ').toLowerCase();const relTeams=supportItems.filter(s=>s.activityId===a.activityId).map(s=>s.requestTeam).join(' ').toLowerCase();if(!hay.includes(q)&&!relTeams.includes(q))return false}
