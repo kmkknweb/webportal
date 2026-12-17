@@ -257,7 +257,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
     </div>
   </div>
 <section id="tab-admin" class="tab-pane"><div class="card" id="adminArea"></div></section></main>
-<dialog id="adminDialog" style="width:min(560px,95%);max-height:90dvh;overflow:auto;border:1px solid #ddd;border-radius:12px"></dialog><dialog id="pdfDialog" aria-label="เอกสารแผนงาน"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>เอกสารแผนงานกิจกรรม</strong><button class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()" aria-label="ปิด">×</button></div><iframe id="pdfPreview" title="ตัวอย่างเอกสาร"></iframe><div id="pdfStatus" role="status"></div><div class="pdf-actions"><button class="btn btn-primary" id="pdfDownload">ดาวน์โหลด PDF</button><button class="btn btn-outline" onclick="this.closest('dialog').close()">ปิด</button></div></dialog><dialog id="taskReviewDialog" aria-label="ตรวจสอบรายละเอียดงาน"></dialog><div id="toast" class="toast"></div>
+<dialog id="adminDialog" style="width:min(560px,95%);max-height:90dvh;overflow:auto;border:1px solid #ddd;border-radius:12px"></dialog><dialog id="pdfDialog" aria-label="เอกสารแผนงาน"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>เอกสารแผนงานกิจกรรม</strong><button class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()" aria-label="ปิด">×</button></div><div id="pdfPages" style="flex:1;min-height:0;overflow:auto;background:#eee;padding:6px"></div><iframe id="pdfPreview" title="จัดทำเอกสาร" style="position:fixed;left:-10000px;top:0;width:794px;height:1123px;pointer-events:none"></iframe><div id="pdfStatus" role="status"></div><div class="pdf-actions"><button class="btn btn-primary" id="pdfDownload">ดาวน์โหลด PDF</button><button class="btn btn-outline" onclick="this.closest('dialog').close()">ปิด</button></div></dialog><dialog id="taskReviewDialog" aria-label="ตรวจสอบรายละเอียดงาน"></dialog><div id="toast" class="toast"></div>
 <script>
 const GAS_URL='https://script.google.com/macros/s/AKfycbyZQurV-VI3wjVoI8il3notWNmBzUVRDauiI5CqYLtypODwB8E_WemiyWUbZbRfGlRMMw/exec';
 // ---- ข้อมูลทีมและสถานะ: ดึงจาก Google Sheet (เหมือน act_board.html) ----
@@ -635,36 +635,33 @@ tr{break-inside:avoid}
 </body>
 </html>`;
 
-  const d=document.getElementById('pdfDialog');
-  const frame=document.getElementById('pdfPreview');
-  const btn=document.getElementById('pdfDownload');
-  const status=document.getElementById('pdfStatus');
-  btn.disabled=true;status.textContent='กำลังเตรียมเอกสาร…';
-  frame.onload=()=>{btn.disabled=false;status.textContent='';};
-  frame.srcdoc=pdfHtml;
-  btn.onclick=async()=>{
-    btn.disabled=true;status.textContent='กำลังจัดทำไฟล์ PDF…';
+  const d=document.getElementById('pdfDialog'),frame=document.getElementById('pdfPreview'),btn=document.getElementById('pdfDownload'),status=document.getElementById('pdfStatus');
+  const preview=document.getElementById('pdfPages');
+  let blob=null,url=null;
+  preview.replaceChildren();btn.disabled=true;status.textContent='กำลังจัดทำ PDF…';
+  d.onclose=()=>{if(url)URL.revokeObjectURL(url);frame.srcdoc='';preview.replaceChildren()};
+  btn.onclick=()=>{if(!blob)return;const link=document.createElement('a');link.href=url;link.download=actName.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';document.body.append(link);link.click();link.remove()};
+  frame.onload=async()=>{
+    if(!d.open||!frame.contentDocument?.querySelector('.page'))return;
+    frame.onload=null;
     try{
       const doc=frame.contentDocument,w=frame.contentWindow;
-      if(!w.html2pdf)await new Promise((resolve,reject)=>{
-        const script=doc.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';
-        script.onload=resolve;script.onerror=()=>reject(Error('โหลดเครื่องมือ PDF ไม่สำเร็จ กรุณาลองใหม่'));
-        doc.head.append(script);
-      });
+      await new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';script.onload=resolve;script.onerror=()=>reject(Error('โหลดเครื่องมือ PDF ไม่สำเร็จ'));doc.head.append(script)});
+      const style=doc.createElement('style');style.textContent='body{padding:0;background:white}.page{width:190mm;max-width:none;border-radius:0;box-shadow:none}.meta{grid-template-columns:repeat(3,1fr)}.cover{padding:14px 18px}.cover h1{font-size:20px}.content{padding:12px}td,th{padding:6px;font-size:12px}.footer{padding:8px}';doc.head.append(style);
       if(doc.fonts)await doc.fonts.ready;
-      const page=doc.querySelector('.page');
-      const style=doc.createElement('style');
-      style.textContent='.page{width:190mm;max-width:none;border-radius:0;box-shadow:none}.meta{grid-template-columns:repeat(3,1fr)}.cover{padding:18px}.content{padding:12px}td,th{padding:6px;font-size:12px}';
-      doc.head.append(style);
-      try{
-        await w.html2pdf().set({margin:10,filename:actName.replace(/[\\/:*?"<>|]/g,'-')+'.pdf',image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,windowWidth:794,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.meta div']}}).from(page).save();
-        status.textContent='จัดทำไฟล์ PDF แล้ว';
-      }finally{style.remove()}
-    }catch(e){status.textContent=e.message||'จัดทำ PDF ไม่สำเร็จ กรุณาลองใหม่';}
-    finally{btn.disabled=false;}
+      blob=await w.html2pdf().set({margin:10,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,windowWidth:794,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.meta div']}}).from(doc.querySelector('.page')).outputPdf('blob');
+      if(!d.open)return;
+      url=URL.createObjectURL(blob);btn.disabled=false;
+      status.textContent='กำลังแสดงตัวอย่าง PDF…';
+      const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+      const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+      for(let n=1;n<=pdf.numPages;n++){if(!d.open)return;const page=await pdf.getPage(n),vp=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;canvas.style.cssText='width:100%;height:auto;display:block;margin:0 auto 8px;background:white';await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;preview.append(canvas)}
+      status.textContent=pdf.numPages+' หน้า';
+    }catch(e){status.textContent=blob?'สร้าง PDF แล้ว แต่แสดงตัวอย่างไม่ได้ กรุณากดดาวน์โหลด':(e.message||'จัดทำ PDF ไม่สำเร็จ');}
   };
   if(!d.open)d.showModal();
+  frame.srcdoc=pdfHtml;
 }
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
