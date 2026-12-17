@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>กระดานกิจกรรม AI | สมาคมปึงเถ่ากงม่าขอนแก่น</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{--bg:#f7f1e7;--card:#fff;--text:#2b211a;--muted:#7d7167;--line:#eadfce;--primary:#9f1d1d;--primary-dark:#741313;--gold:#c79a37;--gold-light:#f5e8c0;--red:#d84343;--yellow:#e0a51a;--green:#2e9d62;--green-dark:#1d6e44;--line-color:#06c755;--line-dark:#05a847;--shadow:0 14px 34px rgba(94,43,18,.11);--radius:22px}
-    *{box-sizing:border-box;font-family:'Kanit',sans-serif!important}
+    *{box-sizing:border-box;font-family:'Noto Sans Thai',sans-serif!important}
     html,body{max-width:100%;overflow-x:hidden;margin:0}
     body{background:radial-gradient(circle at top left,rgba(199,154,55,.18),transparent 34%),linear-gradient(180deg,#fff8ed,var(--bg));color:var(--text);min-height:100vh}
     header,main{width:min(1200px,100%);margin:0 auto;padding:16px}
@@ -36,7 +36,7 @@
     textarea{resize:vertical}
     .field{margin-bottom:11px}
     .two-field{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .btn{width:100%;border:0;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;border-radius:13px;padding:11px 16px;font-family:'Kanit',sans-serif}
+    .btn{width:100%;border:0;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;border-radius:13px;padding:11px 16px;font-family:'Noto Sans Thai',sans-serif}
     .btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
     .btn-gold{background:linear-gradient(135deg,#d3a13a,#a86f16);box-shadow:0 6px 16px rgba(168,111,22,.2)}
     .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));box-shadow:0 6px 16px rgba(159,29,29,.2)}
@@ -176,25 +176,30 @@ img{
 }
 
 </style>
-</head>
+<style>
+:root{--bg:#f8f7f4;--text:#39332c;--muted:#756e64;--line:#e6ded2;--primary:#791e2b;--primary-dark:#5c1420;--gold:#a7874d;--shadow:0 2px 8px #302a2608;--radius:12px}
+body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;color:var(--primary);border:1px solid var(--line);border-radius:12px;padding:16px;grid-template-columns:auto 1fr;text-align:left;gap:12px}.hero::after{display:none}.logo-wrap{width:60px;height:60px;box-shadow:none;margin:0}.logo-wrap img{width:58px;height:58px}.hero h1{font-size:24px}.hero p{color:var(--muted)}.ai-badge{color:var(--primary);background:#f5eee3;border:0}.tab-btn,.btn,.card,.activity-card,input,select,textarea{border-radius:8px}.tab-btn.active,.btn-primary{background:var(--primary);box-shadow:none}.card,.activity-card{background:#fff;box-shadow:none;border:1px solid var(--line)}.two-col{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.toolbar{grid-template-columns:2fr 1fr 1fr auto}.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:28px;color:var(--primary)}.quick-actions{display:flex;gap:8px;margin-bottom:16px}.quick-actions .btn{width:auto;flex:1}.progress-label{font-size:12px;color:var(--muted);margin-top:10px}progress{width:100%;height:8px;accent-color:var(--green)}summary{cursor:pointer;font-weight:600;color:var(--primary);padding:8px 0}.ai-box,.dispatch-box{border-radius:10px;background:#faf8f4}.task-table td input{min-height:36px}.support-item{overflow-wrap:anywhere}
+@media(max-width:800px){.two-col{grid-template-columns:1fr}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.quick-actions{flex-wrap:wrap}.quick-actions .btn{min-width:120px}.hero h1{font-size:20px}.support-item{grid-template-columns:1fr}}
+@media print{header,.quick-actions,.toolbar,.tab-bar,.act-actions,.share-btn,.support-item select,#showMoreRow{display:none!important}.activity-card{break-inside:avoid}}
+</style></head>
 <body>
 <header>
   <section class="hero">
     <div class="logo-wrap"><img src="logo.png" alt="โลโก้" onerror="this.style.display='none'"></div>
     <div class="hero-text">
       <p class="org-name">สมาคมปึงเถ่ากงม่าขอนแก่น</p>
-      <h1>กระดานกิจกรรม + AI</h1>
+      <h1>Activity AI 2.0</h1>
       <p>วางแผนด้วย AI · มอบหมายงาน · ติดตามสถานะ · แชร์ผ่าน LINE</p>
-      <span class="ai-badge">✨ ขับเคลื่อนด้วย Claude AI</span>
+      <span class="ai-badge">ระบบบริหารงานสมาคม</span>
     </div>
   </section>
   <div class="tab-bar">
-    <button class="tab-btn active" id="tabPlanBtn" onclick="switchTab('plan',this)">✨ วางแผนงานใหม่</button>
-    <button class="tab-btn" id="tabBoardBtn" onclick="switchTab('board',this)">📋 ติดตามงาน</button>
+    <button class="tab-btn" id="tabPlanBtn" onclick="switchTab('plan',this)">สร้างงาน / AI วางแผน</button>
+    <button class="tab-btn active" id="tabBoardBtn" onclick="switchTab('board',this)">ภาพรวมและติดตามงาน</button>
   </div>
 </header>
 <main>
-  <div id="tab-plan" class="tab-pane active">
+  <div id="tab-plan" class="tab-pane">
     <div class="two-col">
       <div class="card">
         <div class="card-title"><span style="font-size:20px">✨</span><h2>บอก AI ว่าอยากจัดงานอะไร</h2></div>
@@ -241,13 +246,13 @@ img{
       </div>
     </div>
   </div>
-  <div id="tab-board" class="tab-pane">
+  <div id="tab-board" class="tab-pane active">
     <div style="margin-top:18px">
-      <div class="toolbar">
+      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();addTask();document.getElementById('dispatchBox').style.display='block'">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'))">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
         <input id="searchInput" type="search" placeholder="🔍 ค้นหาชื่อกิจกรรม / ทีม / ผู้รับผิดชอบ" oninput="renderBoard()">
         <select id="statusFilter" onchange="renderBoard()"><option value="">ทุกสถานะ</option><option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>เสร็จแล้ว</option></select>
         <select id="teamFilter" onchange="renderBoard()"><option value="">ทุกทีม</option></select>
-        <button class="btn btn-primary btn-sm" onclick="loadBoardData()" style="white-space:nowrap">🔄 โหลดใหม่</button><button class="btn btn-sm" onclick="debugTeams()" style="white-space:nowrap;background:#546e7a">🔍 ทดสอบทีม</button>
+        <button class="btn btn-primary btn-sm" onclick="loadBoardData()" style="white-space:nowrap">🔄 โหลดใหม่</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
         <button class="tab-btn active" id="bCurrent" onclick="setBoard('current')" style="font-size:13px;padding:7px 16px">งานปัจจุบัน</button>
@@ -306,7 +311,7 @@ async function analyzeWithAI(){
   setTaskArea('<div class="loading-box"><div class="spinner"></div><div style="font-weight:600">AI กำลังวิเคราะห์...</div></div>');
   document.getElementById('dispatchBox').style.display='none';
   try{
-    const result=await gas('analyzeActivity',{prompt,teams:TEAMS});
+    const result=await gas('analyzeActivity',{prompt:prompt+'\nวิเคราะห์เฉพาะฝ่ายที่จำเป็นตามขอบเขตงาน ไม่แจกจ่ายทุกฝ่ายโดยอัตโนมัติ ระบุขั้นตอน ความสำคัญ และกำหนดเสร็จตามข้อมูลที่มี หากข้อมูลไม่พอให้ระบุสิ่งที่ต้องยืนยัน ไม่สร้างชื่อฝ่ายนอกเหนือจากรายชื่อที่ให้',teams:TEAMS});
     if(result.activityName)document.getElementById('actName').value=result.activityName;
     if(result.suggestedDate)document.getElementById('actDate').value=result.suggestedDate;
     if(result.ownerTeam)document.getElementById('actOwnerTeam').value=result.ownerTeam;
@@ -446,6 +451,9 @@ async function loadBoard(){
 function setBoard(tab){boardTab=tab;showMore=false;document.getElementById('bCurrent').classList.toggle('active',tab==='current');document.getElementById('bOld').classList.toggle('active',tab==='old');renderBoard()}
 function toggleShowMore(){showMore=!showMore;renderBoard()}
 function renderBoard(){
+  const counts=[activities.length,...['รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว'].map(st=>activities.filter(a=>(a.status||'รอดำเนินการ')===st).length)];
+  document.getElementById('overview').innerHTML=['กิจกรรมทั้งหมด','รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว'].map((label,i)=>'<div class="metric"><small>'+label+'</small><strong>'+counts[i]+'</strong></div>').join('');
+
   const q=(document.getElementById('searchInput').value||'').toLowerCase();
   const sf=document.getElementById('statusFilter').value;
   const tf=document.getElementById('teamFilter').value;
@@ -462,6 +470,7 @@ function renderBoard(){
   const moreRow=document.getElementById('showMoreRow');
   const moreBtn=document.getElementById('showMoreBtn');
   if(!filtered.length){board.innerHTML='<div class="empty-state"><div class="emo">🔍</div><div>ไม่พบกิจกรรมที่ค้นหา</div></div>';moreRow.style.display='none';return}
+  filtered.sort((a,b)=>STATUSES.indexOf(a.status)-STATUSES.indexOf(b.status));
   let visible=filtered;
   if(boardTab==='current'&&!showMore)visible=filtered.slice(0,4);
   board.innerHTML=visible.map(renderActivity).join('');
@@ -470,12 +479,14 @@ function renderBoard(){
 }
 function renderActivity(a){
   const related=supportItems.filter(s=>s.activityId===a.activityId);
+  const doneCount=related.filter(s=>s.status==='เสร็จแล้ว').length;
+  const progress=related.length?Math.round(doneCount*100/related.length):0;
   const supHtml=related.length?related.map(s=>{
     const lineUrl=buildLineUrl(buildBoardTaskMsg(a,s));
     return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
   }).join(''):'<div class="support-item"><div class="meta">ยังไม่มีรายการงาน</div></div>';
   const actShareUrl=buildLineUrl(buildActivitySummaryMsg(a,supportItems.filter(s=>s.activityId===a.activityId)));
-  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a></div><div class="support-list">${supHtml}</div></article>`;
+  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a></div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${related.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
 }
 function buildBoardTaskMsg(activity,task){
   const pri=task.priority==='สูง'?'🔴':task.priority==='กลาง'?'🟡':'🟢';
@@ -555,9 +566,9 @@ function exportTasksPDF(){
 <head>
 <meta charset="UTF-8">
 <title>PDF รายการงาน</title>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;font-family:'Kanit',sans-serif}
+*{box-sizing:border-box;font-family:'Noto Sans Thai',sans-serif}
 body{margin:0;background:#f7f1e7;color:#2b211a;padding:24px}
 .page{max-width:1100px;margin:0 auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(94,43,18,.14)}
 .cover{background:linear-gradient(135deg,#741313,#9f1d1d 55%,#c79a37);color:#fff;padding:30px 34px}
