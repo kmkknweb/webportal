@@ -183,6 +183,8 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
 @media print{header,.quick-actions,.toolbar,.tab-bar,.act-actions,.share-btn,.support-item select,#showMoreRow{display:none!important}.activity-card{break-inside:avoid}}
 </style><style>
 .review-group{margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.review-group h3{margin:0;padding:10px 12px;background:#f5eee3;font-size:14px;color:var(--primary)}.review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:white;border:0;border-top:1px solid var(--line);padding:14px 12px;cursor:pointer;color:var(--text);min-height:64px}.review-row strong{display:block;overflow-wrap:anywhere;font-size:14px}.review-row small{display:block;color:var(--muted);margin-top:5px}.review-state{font-size:12px;color:var(--primary);flex-shrink:0}#taskReviewDialog{width:min(560px,calc(100% - 20px));max-height:90dvh;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text);overflow:auto}#taskReviewDialog::backdrop{background:#0007}.review-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.review-modal-head h2{font-size:18px;margin:0}#reviewForm label{margin-bottom:12px}#reviewForm input,#reviewForm select,#reviewForm textarea{font-size:16px;margin-top:4px}.review-modal-actions{display:flex;gap:8px;position:sticky;bottom:0;background:white;padding:10px 0}.review-modal-actions .btn{min-height:44px}.review-modal-actions .btn-outline{flex:1}.review-modal-actions .btn-primary{flex:2}
+</style><style>
+:root{--text:#25211e;--muted:#514a43}body{font-weight:500}label,.meta,.org-name,.metric small,.review-row small{color:var(--muted);font-weight:500}input,select,textarea{font-weight:500}input::placeholder,textarea::placeholder{color:#655e56;opacity:1}.hero p{opacity:1}.admin-accordion{border:1px solid #d8cfc3;border-radius:10px;margin:9px 0;background:#fff;overflow:hidden}.admin-accordion>summary{display:flex;align-items:center;gap:12px;padding:15px;list-style:none;color:#391b20;min-height:62px}.admin-accordion>summary::-webkit-details-marker{display:none}.admin-accordion>summary:after{content:'⌄';font-size:22px;margin-left:auto}.admin-accordion[open]>summary:after{content:'⌃'}.admin-accordion>summary strong{flex:1;overflow-wrap:anywhere;font-size:16px}.admin-accordion>summary small{color:#514a43;font-weight:600}.admin-accordion[open]>summary{background:#f5eee6}.admin-accordion-body{padding:12px 16px}.admin-accordion-body h4{margin:18px 0 4px;color:#791e2b}#adminDialog{padding:22px;color:#25211e;box-shadow:0 16px 60px #0003}#adminDialog::backdrop{background:#211a1a80}#adminDialog label{margin-bottom:14px}#adminDialog form>.btn{margin-top:8px}#adminDialog h2{font-size:20px;margin-top:0}@media(max-width:600px){.admin-accordion>summary{flex-wrap:wrap;gap:5px}.admin-accordion>summary strong{flex-basis:75%}.admin-accordion>summary small{font-size:12px}}
 </style></head>
 <body>
 <header>
@@ -675,7 +677,22 @@ async function showAdmin(){
  area.querySelector('#adminAddTeam').onclick=()=>editTeam({});
  const list=area.querySelector('#adminTeams');for(const t of teams){const b=document.createElement('button');b.className='review-row';b.textContent=t.teamName+' · '+(t.leader||'ยังไม่ระบุหัวหน้า');b.onclick=()=>editTeam(t);list.append(b)}
  const records=area.querySelector('#adminRecords');
- for(const a of activities){const section=document.createElement('section');section.className='activity-card';adminRecordRow(section,'activity',a);for(const t of supportItems.filter(t=>t.activityId===a.activityId))adminRecordRow(section,'task',t);records.append(section)}
+ for(const a of activities){
+ const section=document.createElement('details');section.className='admin-accordion';
+ const tasks=supportItems.filter(t=>t.activityId===a.activityId);
+ const summary=document.createElement('summary');
+ const title=document.createElement('strong');title.textContent=a.activityName||'ไม่ระบุชื่อ';
+ const meta=document.createElement('small');meta.textContent=tasks.length+' งานย่อย · '+a.status;
+ summary.append(title,meta);section.append(summary);
+ const body=document.createElement('div');body.className='admin-accordion-body';
+ adminRecordRow(body,'activity',a);
+ const heading=document.createElement('h4');heading.textContent='รายการงานย่อย';body.append(heading);
+ for(const t of tasks)adminRecordRow(body,'task',t);
+ if(!tasks.length){const p=document.createElement('p');p.textContent='ไม่มีงานย่อย';body.append(p)}
+ section.append(body);records.append(section);
+ section.addEventListener('toggle',()=>{if(section.open)for(const other of records.querySelectorAll('details.admin-accordion'))if(other!==section)other.open=false});
+ }
+ const search=document.createElement('input');search.type='search';search.placeholder='ค้นหาชื่องานหลัก';records.before(search);search.oninput=()=>{for(const section of records.children)section.hidden=!section.querySelector('summary').textContent.toLowerCase().includes(search.value.trim().toLowerCase())};
  }catch(e){area.textContent=e.message;const b=document.createElement('button');b.textContent='ออกจากระบบ';b.onclick=()=>{adminToken='';switchTab('board',document.getElementById('tabBoardBtn'))};area.append(b)}
 }
 function adminRecordRow(parent,kind,r){
