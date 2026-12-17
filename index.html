@@ -468,6 +468,32 @@ body::before{
 
 
   
+
+/* Portal visual refresh — presentation only */
+:root{--rose-50:#faf8f4;--rose-100:#f8f7f4;--rose-200:#e6ded2;--rose-400:#a7874d;--rose-600:#791e2b;--text-dark:#39332c;--text-mid:#514b43;--text-soft:#756e64;--maroon:#791e2b;--maroon-dark:#5c1420;--shadow-sm:0 2px 8px #302a2608}
+body{background:#f8f7f4}body::before{display:none}
+.topbar{background:#fff;border-bottom:1px solid #e6ded2;height:76px;padding-inline:max(24px,calc((100% - 1132px)/2))}
+.brand-text .name,.hero h1,.panel-title{font-family:'Noto Sans Thai',sans-serif;color:#39332c;font-weight:600}
+.brand-text .name{color:#791e2b}.brand-text .sub{color:#756e64;font-size:12px}
+.logo-ring img{width:64px;height:64px}
+.nav-link{border-radius:8px;box-shadow:none}
+.hero{background:transparent;border:0;max-width:1180px;margin:auto;padding:24px 24px 16px;align-items:center}
+.hero h1{font-size:clamp(20px,2.4vw,28px);margin-bottom:5px}.hero-eyebrow{color:#94723d;margin-bottom:5px;letter-spacing:0}.hero p{font-size:13px}
+.hero-right a{width:34px!important;height:34px!important;border-radius:8px!important}.hero-right svg{width:17px;height:17px}
+.quick-menu-wrap{background:transparent;border:0;padding:8px 0 0}
+.quick-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quick-menu::before{content:'ระบบงานและข้อมูล';grid-column:1/-1;font-size:17px;font-weight:600;border-left:3px solid #a7874d;padding-left:10px}
+.quick-btn,.quick-btn.green,.quick-btn.yellow,.quick-btn.red{background:#fff;color:#39332c;border:1px solid #e6ded2;border-radius:12px;box-shadow:var(--shadow-sm);min-height:94px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:9px;padding:14px 18px;font-size:14px}
+.quick-btn::before{font-family:'Font Awesome 6 Free';font-weight:900;content:'\f07b';color:#94723d;background:#f5eee3;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-size:16px}
+.quick-btn:nth-child(1)::before{content:'\f080'}.quick-btn:nth-child(2)::before{content:'\f66f'}.quick-btn:nth-child(3)::before{content:'\f0c0'}.quick-btn:nth-child(4)::before{content:'\f54e'}.quick-btn:nth-child(5)::before{content:'\f46d'}.quick-btn:nth-child(6)::before{content:'\f02d'}.quick-btn:nth-child(7)::before{content:'\f15c'}.quick-btn:nth-child(8)::before{content:'\f555'}.quick-btn:nth-child(9)::before{content:'\f07c'}
+.quick-btn.green:hover,.quick-btn.yellow:hover,.quick-btn.red:hover{background:#faf5eb;color:#791e2b;border-color:#a7874d}
+.quick-btn[href="digital.html"]{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:58px;background:#f1ede5;box-shadow:none}
+.quick-btn[href="digital.html"]::before{content:'\f66f'}.quick-btn[href="digital.html"]::after{content:'›';margin-left:auto;font-size:22px;color:#94723d}
+.main{gap:16px;padding-top:20px}.panel{border:1px solid #e6ded2;border-radius:12px;box-shadow:none}.panel-title::before{background:#a7874d}.news-card{background:#faf8f4;border-color:#e6ded2;border-radius:8px}.news-card p{font-size:14px}
+.main>div>.nav-link{background:transparent;color:#756e64;border:0;padding:8px 0;box-shadow:none}.footer{background:#791e2b;border:0}.footer-text,.footer-text strong,.footer-right{color:#f5e7ce}
+a:focus-visible,button:focus-visible{outline:3px solid #a7874d;outline-offset:3px}
+@media(max-width:900px){.hero{gap:10px;align-items:flex-start}}
+@media(max-width:600px){.topbar{height:64px;padding:0 14px}.logo-ring img{width:48px;height:48px}.hero{padding:16px 14px 10px}.quick-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-btn,.quick-btn.green,.quick-btn.yellow{font-size:13px;padding:12px;min-height:88px}.quick-btn[href="digital.html"]{min-height:54px}.footer{padding:14px;flex-wrap:wrap}.footer-right{text-align:left}}
 </style>
 </head>
 <body>
@@ -510,10 +536,10 @@ body::before{
   <div class="quick-menu-wrap">
     <div class="quick-menu" id="quickMenu">
       
-      <a class="quick-btn green" href="https://script.google.com/macros/s/AKfycbxdd8d_nQMqSo_OvlL3KxFaAcUWhl_MAvM4ajHGrjMeSMGHEEhyLaGCf5j6bGTYRg7H/exec">Dashboard</a>
+      <a class="quick-btn green" href="https://script.google.com/macros/s/AKfycbxdd8d_nQMqSo_OvlL3KxFaAcUWhl_MAvM4ajHGrjMeSMGHEEhyLaGCf5j6bGTYRg7H/exec">ภาพรวมสมาคม</a>
       <a class="quick-btn green" href="about.html">ประวัติศาลเจ้า</a>
       <a class="quick-btn green" href="people.html">บุคลากร</a>
-      <a class="quick-btn green" href="https://kmkknweb.github.io/association-connect/" target="_blank" rel="noopener noreferrer">Association Connect</a>
+      <a class="quick-btn green" href="https://kmkknweb.github.io/association-connect/" target="_blank" rel="noopener noreferrer">ธุรกิจสมาชิก</a>
       <a class="quick-btn green" href="act_board_selector.html">กระดานงานกิจกรรม</a>
       <a class="quick-btn yellow" href="manuals.html">เอกสารคู่มือ</a>
       <a class="quick-btn yellow" href="meetings.html">รายงานการประชุม</a>
