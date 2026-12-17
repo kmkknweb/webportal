@@ -280,6 +280,16 @@ let TEAM_COLORS={};
 let STATUSES=['รอดำเนินการ','กำลังดำเนินการ','เสร็จแล้ว'];
 let currentTasks=[],activities=[],supportItems=[],boardTab='current',showMore=false;
 
+function applyTeamList(raw){
+  if(!Array.isArray(raw))return;
+  TEAMS=raw.map(t=>(typeof t==='object'?t.teamName:t)||'').filter(Boolean);
+  TEAMS.forEach((t,i)=>{if(!TEAM_COLORS[t])TEAM_COLORS[t]=TEAM_COLORS_DEFAULT[i%TEAM_COLORS_DEFAULT.length]});
+  fillDropdowns();
+}
+async function refreshTeamList(){
+  try{applyTeamList(await gas('getTeams',{}))}
+  catch(err){toast('โหลดรายชื่อฝ่ายล่าสุดไม่สำเร็จ: '+err.message)}
+}
 function fillDropdowns(){
   // OwnerTeam dropdown (ในฟอร์ม AI วางแผน)
   const sel=document.getElementById('actOwnerTeam');
@@ -307,6 +317,7 @@ function switchTab(name,btn){
   document.getElementById('tab-'+name).classList.add('active');
   btn.classList.add('active');
   if(name==='board')loadBoardData();
+  if(name==='plan')refreshTeamList();
 }
 async function analyzeWithAI(){
   const prompt=document.getElementById('aiPrompt').value.trim();
@@ -433,9 +444,7 @@ async function loadBoardData(){
       ]);
     }
     // อัปเดต TEAMS จากชีท Teams
-    if(teamsRaw&&teamsRaw.length){
-      TEAMS=teamsRaw.map(t=>(typeof t==='object'?t.teamName:t)||'').filter(Boolean);
-    }
+    if(Array.isArray(teamsRaw))applyTeamList(teamsRaw);
     activities=acts||[];
     supportItems=sups||[];
     TEAMS.forEach((t,i)=>{ if(!TEAM_COLORS[t]) TEAM_COLORS[t]=TEAM_COLORS_DEFAULT[i%TEAM_COLORS_DEFAULT.length]; });
@@ -672,6 +681,7 @@ async function showAdmin(){
  try{
  const [teams,settings,board]=await Promise.all([gas('getAdminTeams',{}),gas('getSettings',{}),gas('getBoardData',{})]);
  activities=board.activities||[];supportItems=board.supportRequests||[];
+ applyTeamList(board.teams);
  area.innerHTML='<h2>จัดการระบบ · 2.1</h2><div class="quick-actions" id="adminNav"></div><section id="adminPaneRecords"><h3>จัดการกิจกรรมและงานย่อย</h3><div id="adminRecords"></div></section><section id="adminPaneTeams"><h3>ฝ่ายและหน้าที่</h3><button class="btn btn-primary btn-sm" id="adminAddTeam">+ เพิ่มฝ่าย</button><div id="adminTeams"></div></section><section id="adminPaneHistory"><h3>ประวัติงาน</h3><input id="historySearch" type="search" placeholder="ค้นหาวันที่ ชื่องาน เหตุผล หรือรหัส"><div id="historyRows"></div></section><section id="adminPaneSettings"><h3>ตั้งค่าระบบ</h3><div class="quick-actions"><button class="btn btn-outline" id="adminSettings">ตั้งค่า AI</button><button class="btn btn-outline" id="adminPassword">เปลี่ยนรหัสผ่าน</button></div></section>';
  const q=id=>area.querySelector('#'+id);
  const panes={records:'Records',teams:'Teams',history:'History',settings:'Settings'};
