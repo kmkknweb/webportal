@@ -188,7 +188,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
 </style><style>.overview{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:800px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>#adminArea [hidden]{display:none!important}#adminArea section{margin-top:16px}#adminArea .support-list{margin:10px 0}#adminArea pre{font:inherit;font-size:12px;padding:12px;background:#f8f7f4}#adminNav{flex-wrap:wrap}</style><style>.password-wrap{position:relative;display:flex;align-items:center;width:100%}.password-wrap input{width:100%;padding-right:48px!important}.password-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#514a43;display:grid;place-items:center;width:40px;height:40px;cursor:pointer}</style><style>@media(max-width:760px){#tab-plan .card{padding:14px}#tab-plan .field{margin-bottom:10px}#tab-plan input:not([type=hidden]),#tab-plan select,#tab-plan textarea{font-size:16px}#tab-plan .quick-actions{gap:8px}#tab-plan .quick-actions .btn{flex:1;min-height:44px}#tab-plan .card-title{margin-bottom:10px}#tab-plan .two-col{gap:12px}}</style><style>#adminNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#adminNav .btn{min-width:0;width:100%;white-space:normal;padding:10px 6px;min-height:44px}#adminNav .btn-primary{color:#fff!important;background:var(--primary)}#adminNav .btn-outline:not(.btn-primary){color:var(--primary)}@media(max-width:900px){#adminNav{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){#adminNav{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>#pdfDialog{width:min(960px,96vw);height:92dvh;max-height:92dvh;padding:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#pdfDialog[open]{display:flex;flex-direction:column;gap:8px}#pdfDialog::backdrop{background:#0008}#pdfPreview{width:100%;flex:1;min-height:0;border:1px solid #ddd;border-radius:8px;background:#fff}#pdfDialog .pdf-actions{display:flex;gap:8px}#pdfDialog .pdf-actions button{flex:1;min-height:44px}#pdfStatus{font-size:12px;min-height:16px}</style></head>
 <body>
 <header>
-  <section class="hero" style="position:relative;padding-right:48px"><span style="position:absolute;right:12px;top:8px;font-size:10px;color:var(--muted)">V21</span>
+  <section class="hero" style="position:relative;padding-right:48px"><span style="position:absolute;right:12px;top:8px;font-size:10px;color:var(--muted)">V22</span>
     <div class="logo-wrap"><img src="logo.png" alt="โลโก้" onerror="this.style.display='none'"></div>
     <div class="hero-text">
       <p class="org-name">สมาคมปึงเถ่ากงม่าขอนแก่น</p>
@@ -635,23 +635,34 @@ tr{break-inside:avoid}
 </body>
 </html>`;
 
-  if(document.getElementById('pdfBusy'))return;
-  const busy=document.createElement('div');busy.id='pdfBusy';busy.setAttribute('role','status');busy.textContent='กำลังจัดทำไฟล์ PDF…';busy.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;background:#791e2b;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 3px 15px #0003';document.body.append(busy);
-  const frame=document.createElement('iframe');frame.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;pointer-events:none';frame.title='จัดทำ PDF';
-  frame.onload=async()=>{
-    if(!frame.contentDocument?.querySelector('.page'))return;
-    frame.onload=null;
-    try{
-      const doc=frame.contentDocument,w=frame.contentWindow;
-      await new Promise((resolve,reject)=>{const script=doc.createElement('script');script.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';script.onload=resolve;script.onerror=()=>reject(Error('โหลดเครื่องมือ PDF ไม่สำเร็จ'));doc.head.append(script)});
-      const style=doc.createElement('style');style.textContent='body{padding:0;background:white}.page{width:190mm;max-width:none;border-radius:0;box-shadow:none}.meta{grid-template-columns:repeat(3,1fr)}.cover{padding:14px 18px}.cover h1{font-size:20px}.content{padding:12px}td,th{padding:6px;font-size:12px}.footer{padding:8px}';doc.head.append(style);
-      if(doc.fonts)await doc.fonts.ready;
-      const blob=await w.html2pdf().set({margin:10,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,windowWidth:794,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.meta div']}}).from(doc.querySelector('.page')).outputPdf('blob');
-      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=actName.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('จัดทำ PDF แล้ว');
-    }catch(e){toast(e.message||'จัดทำ PDF ไม่สำเร็จ');}
-    finally{frame.remove();busy.remove()}
-  };
-  frame.srcdoc=pdfHtml;document.body.append(frame);
+  const d=document.getElementById('pdfDialog'),preview=document.getElementById('pdfPages'),btn=document.getElementById('pdfDownload'),status=document.getElementById('pdfStatus');
+  if(d.open)return;
+  preview.replaceChildren();btn.disabled=true;status.textContent='กำลังจัดทำ PDF…';d.showModal();
+  let url=null,closed=false;
+  d.onclose=()=>{closed=true;if(url)URL.revokeObjectURL(url);preview.replaceChildren()};
+  try{
+    (async()=>{
+      try{
+        if(!window.pdfMake)await new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js';x.onload=resolve;x.onerror=reject;document.head.append(x)});
+        const fontUrl='https://cdn.jsdelivr.net/gh/notofonts/thai@main/fonts/ttf/NotoSansThai/NotoSansThai-Regular.ttf';
+        const font=await fetch('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosansthai/NotoSansThai%5Bwdth,wght%5D.ttf');
+        if(!font.ok)throw Error('โหลดฟอนต์ไทยไม่สำเร็จ');
+        const bytes=new Uint8Array(await font.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        pdfMake.addVirtualFileSystem({'Thai.ttf':btoa(binary)});pdfMake.addFonts({Thai:{normal:'Thai.ttf',bold:'Thai.ttf',italics:'Thai.ttf',bolditalics:'Thai.ttf'}});
+        const body=[[{text:'ลำดับ',bold:true},{text:'ฝ่าย / หัวข้องานและรายละเอียด',bold:true},{text:'กำหนด / สถานะ',bold:true}],...pdfTasks.map((t,i)=>[String(i+1),{stack:[{text:(t.team||'-')+' — '+(t.taskTitle||'-'),bold:true},{text:t.taskDetail||'-',margin:[0,4,0,0]}]},(t.deadline||'-')+'\n'+(t.priority||'-')+' / '+(t.status||'-')])];
+        if(!pdfTasks.length)body.push([{text:'ไม่มีงานย่อย',colSpan:3}, {}, {}]);
+        const content=[{text:'สมาคมปึงเถ่ากงม่าขอนแก่น',alignment:'center',fontSize:15},{text:'เอกสารแผนงานและมอบหมายงาน',alignment:'center',fontSize:14,margin:[0,4,0,12]},{text:actName,fontSize:13,margin:[0,0,0,8]},...(a?[{text:'วันที่จัดงาน: '+actDate+'   ฝ่ายแม่งาน: '+ownerTeam},{text:'ผู้รับผิดชอบ: '+ownerName}]:[]),{text:'จำนวนงาน: '+pdfTasks.length,margin:[0,4,0,8]},...(note?[{text:'หมายเหตุ: '+note,margin:[0,0,0,8]}]:[]),{table:{headerRows:1,widths:[32,'*',100],body},layout:{hLineWidth:()=>0.5,vLineWidth:()=>0.5,hLineColor:()=>'#777777',vLineColor:()=>'#777777',paddingTop:()=>5,paddingBottom:()=>5}}];
+        const blob=await new Promise(resolve=>pdfMake.createPdf({pageSize:'A4',pageMargins:[36,36,36,42],defaultStyle:{font:'Thai',fontSize:10,color:'#000000'},content,footer:(n,total)=>({text:'หน้า '+n+' / '+total,alignment:'center',fontSize:9})}).getBlob(resolve));
+        if(closed)return;url=URL.createObjectURL(blob);btn.disabled=false;
+        btn.onclick=()=>{const l=document.createElement('a');l.href=url;l.download=actName.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';document.body.append(l);l.click();l.remove()};
+        btn.onclick();
+        status.textContent='สร้าง PDF แล้ว · กดปิดเพื่อกลับหน้ารายการ';
+        const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+        const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+        for(let n=1;n<=pdf.numPages&&!closed;n++){const p=await pdf.getPage(n),v=p.getViewport({scale:1.4}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.cssText='width:100%;height:auto;display:block;margin-bottom:8px;background:white';await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(!closed)preview.append(c)}
+      }catch(e){if(!closed)status.textContent=url?'ดาวน์โหลด PDF ได้แล้ว แต่แสดงตัวอย่างไม่ได้':(e.message||'สร้าง PDF ไม่สำเร็จ กรุณาลองใหม่')}
+    })();
+  }catch(e){status.textContent=e.message}
 }
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
