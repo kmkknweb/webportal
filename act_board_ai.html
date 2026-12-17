@@ -206,15 +206,15 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
   <div id="tab-plan" class="tab-pane">
     <div class="two-col">
       <div class="card">
-        <div class="card-title"><span style="font-size:20px">✨</span><h2>บอก AI ว่าอยากจัดงานอะไร</h2></div>
-        <div class="ai-box">
+        <div class="quick-actions"><button class="btn btn-outline" onclick="setPlanMode(false)">กรอกงานเอง</button><button class="btn btn-outline" onclick="setPlanMode(true)">AI ช่วยวางแผน</button></div><div id="aiHeading" class="card-title"><span style="font-size:20px">✨</span><h2>บอก AI ว่าอยากจัดงานอะไร</h2></div>
+        <div class="ai-box" id="aiPanel">
           <div class="field" style="margin-top:6px">
             <label>พิมพ์ชื่อหรืออธิบายงานที่อยากจัด</label>
             <textarea class="ai-prompt" id="aiPrompt" placeholder="เช่น จัดงานไหว้เจ้าประจำปี วันที่ 15 กุมภาพันธ์ คาดว่ามีผู้เข้าร่วม 300 คน"></textarea>
           </div>
           <button class="btn btn-gold" id="aiBtn" onclick="analyzeWithAI()">✨ ให้ AI วิเคราะห์และแตกงาน</button>
         </div>
-        <div class="card-title" style="margin-bottom:10px"><span style="font-size:18px">📝</span><h2 style="font-size:16px">ข้อมูลกิจกรรม (AI กรอกให้อัตโนมัติ)</h2></div>
+        <div class="card-title" style="margin-bottom:10px"><span style="font-size:18px">📝</span><h2 style="font-size:16px">ข้อมูลกิจกรรม</h2></div>
         <div class="field"><label>ชื่อกิจกรรม</label><input id="actName" placeholder="ชื่อกิจกรรม"></div>
         <div class="two-field">
           <div class="field"><label>วันที่จัดงาน</label><input id="actDate" type="date"></div>
@@ -252,7 +252,7 @@ body{background:var(--bg)}header,main{padding:12px 18px}.hero{background:#fff;co
   </div>
   <div id="tab-board" class="tab-pane active">
     <div style="margin-top:18px">
-      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();renderTaskTable();document.getElementById('dispatchBox').style.display='block'">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'))">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
+      <div id="overview" class="overview" aria-live="polite"></div><div class="quick-actions"><button class="btn btn-primary" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));resetPlan();setPlanMode(false)">+ เพิ่มงานทั่วไป</button><button class="btn btn-outline" onclick="switchTab('plan',document.getElementById('tabPlanBtn'));setPlanMode(true)">AI ช่วยวางแผน</button><button class="btn btn-outline" onclick="window.print()">พิมพ์รายงาน</button></div><div class="toolbar">
         <input id="searchInput" type="search" placeholder="🔍 ค้นหาชื่อกิจกรรม / ทีม / ผู้รับผิดชอบ" oninput="renderBoard()">
         <select id="statusFilter" onchange="renderBoard()"><option value="">ทุกสถานะ</option><option>รอดำเนินการ</option><option>กำลังดำเนินการ</option><option>เสร็จแล้ว</option><option>ยกเลิก</option></select>
         <select id="teamFilter" onchange="renderBoard()"><option value="">ทุกทีม</option></select>
@@ -317,7 +317,21 @@ function switchTab(name,btn){
   document.getElementById('tab-'+name).classList.add('active');
   btn.classList.add('active');
   if(name==='board')loadBoardData();
-  if(name==='plan')refreshTeamList();
+  if(name==='plan'){refreshTeamList();if(!document.getElementById('taskBody')&&!currentTasks.length)setPlanMode(false)}
+}
+function setPlanMode(ai){
+ document.getElementById('aiHeading').style.display=ai?'':'none';
+ document.getElementById('aiPanel').style.display=ai?'':'none';
+ if(!ai){renderTaskTable();document.getElementById('dispatchBox').style.display='block';document.getElementById('notifySheet').checked=true}
+}
+async function addExistingTask(id){
+ const a=activities.find(x=>x.activityId===id);
+ if(!a||['เสร็จแล้ว','ยกเลิก'].includes(a.status))return;
+ await refreshTeamList();
+ adminForm('เพิ่มงานย่อย · '+a.activityName,[['requestTitle','หัวข้องาน',''],['requestTeam','ฝ่ายรับผิดชอบ','','team'],['requestDetail','รายละเอียด','','textarea'],['priority','ความสำคัญ','กลาง','priority'],['deadline','กำหนดเสร็จ','','date']],async v=>{
+ if(!v.requestTitle.trim()||!TEAMS.includes(v.requestTeam))throw Error('กรุณาระบุหัวข้องานและเลือกฝ่าย');
+ await gas('addSupportRequest',{activityId:id,...v});toast('เพิ่มงานย่อยสำเร็จ');await loadBoardData();
+ });
 }
 async function analyzeWithAI(){
   const prompt=document.getElementById('aiPrompt').value.trim();
@@ -501,7 +515,7 @@ function renderActivity(a){
     return `<div class="support-item"><div><div class="support-title">${esc(s.requestTeam)} — ${esc(s.requestTitle||s.taskTitle||'-')}</div><div>${esc(s.requestDetail||s.taskDetail||'')}</div><div class="meta">กำหนด: ${esc(s.deadline||'-')} | สำคัญ: ${esc(s.priority||'-')}</div></div><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><select ${s.status==='ยกเลิก'||['ยกเลิก','เสร็จแล้ว'].includes(a.status)?'disabled':''} onchange="changeSupportStatus('${esc(s.requestId||'')}',this.value)" style="min-width:120px;padding:6px 8px;font-size:12px;border-radius:10px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(s.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===s.status?' selected':''}>${st}</option>`).join('')}</select><a href="${lineUrl}" target="_blank" class="share-btn">📤 แชร์ LINE</a></div></div>`;
   }).join(''):'<div class="support-item"><div class="meta">ยังไม่มีรายการงาน</div></div>';
   const actShareUrl=buildLineUrl(buildActivitySummaryMsg(a,supportItems.filter(s=>s.activityId===a.activityId)));
-  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select ${a.status==='ยกเลิก'?'disabled':''} onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(a.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a></div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${counted.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
+  return `<article class="activity-card"><div class="activity-top"><div><h3>${esc(a.activityName||'-')}</h3><div class="meta">แม่งาน: ${esc(a.ownerTeam||'-')} / ${esc(a.ownerName||'-')}<br>วันที่: ${esc(a.eventDate||'-')}${a.note?'<br>'+esc(a.note):''}</div></div><span class="badge ${statusClass(a.status)}">${esc(a.status||'รอดำเนินการ')}</span></div><div class="act-actions"><span style="font-size:12px;color:var(--muted)">ปรับสถานะ:</span><select ${a.status==='ยกเลิก'?'disabled':''} onchange="changeActivityStatus('${esc(a.activityId||'')}',this.value)" style="flex:none;width:auto;min-width:140px">${STATUSES.filter(st=>st!=='ยกเลิก').concat(a.status==='ยกเลิก'?['ยกเลิก']:[]).map(st=>`<option value="${st}"${st===a.status?' selected':''}>${st}</option>`).join('')}</select><a href="${actShareUrl}" target="_blank" class="share-btn">📤 แชร์งานนี้</a>${['เสร็จแล้ว','ยกเลิก'].includes(a.status)?'':`<button class="btn btn-outline btn-sm" data-activity-id="${esc(a.activityId)}" onclick="addExistingTask(this.dataset.activityId)">+ เพิ่มงานย่อย</button>`}</div><div class="progress-label">งานย่อยเสร็จ ${doneCount} / ${counted.length} (${progress}%)</div><progress max="100" value="${progress}"></progress><details class="support-list"><summary>ดูรายการงานย่อย (${related.length})</summary>${supHtml}</details></article>`;
 }
 function buildBoardTaskMsg(activity,task){
   const pri=task.priority==='สูง'?'🔴':task.priority==='กลาง'?'🟡':'🟢';
@@ -664,7 +678,7 @@ function adminForm(title,fields,submit){
  const d=document.getElementById('adminDialog');d.replaceChildren();
  const h=document.createElement('h2');h.textContent=title;d.append(h);
  const f=document.createElement('form');
- for(const [key,label,value,type] of fields){const l=document.createElement('label');l.textContent=label;const el=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')el.type=type||'text';el.name=key;el.value=value||'';if(type==='password'){const wrap=document.createElement('div');wrap.className='password-wrap';const eye=document.createElement('button');eye.type='button';eye.className='password-eye';const draw=()=>{const shown=el.type==='text';eye.setAttribute('aria-label',shown?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');eye.setAttribute('aria-pressed',String(shown));eye.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'+(shown?'<path d="M3 3l18 18"/>':'')+'</svg>'};eye.onclick=()=>{el.type=el.type==='password'?'text':'password';draw()};draw();wrap.append(el,eye);l.append(wrap)}else l.append(el);f.append(l);}
+ for(const [key,label,value,type] of fields){const l=document.createElement('label');l.textContent=label;const el=document.createElement(type==='textarea'?'textarea':['team','priority'].includes(type)?'select':'input');if(['team','priority'].includes(type)){for(const v of (type==='team'?['',...TEAMS]:['สูง','กลาง','ต่ำ'])){const o=document.createElement('option');o.value=v;o.textContent=v||'เลือกฝ่าย';el.append(o)}}else if(type!=='textarea')el.type=type||'text';el.name=key;el.value=value||'';if(type==='password'){const wrap=document.createElement('div');wrap.className='password-wrap';const eye=document.createElement('button');eye.type='button';eye.className='password-eye';const draw=()=>{const shown=el.type==='text';eye.setAttribute('aria-label',shown?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');eye.setAttribute('aria-pressed',String(shown));eye.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'+(shown?'<path d="M3 3l18 18"/>':'')+'</svg>'};eye.onclick=()=>{el.type=el.type==='password'?'text':'password';draw()};draw();wrap.append(el,eye);l.append(wrap)}else l.append(el);f.append(l);}
  const b=document.createElement('button');b.className='btn btn-primary';b.textContent='ยืนยัน';f.append(b);
  const c=document.createElement('button');c.type='button';c.className='btn btn-outline';c.textContent='ปิด';c.onclick=()=>d.close();f.append(c);
  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await submit(Object.fromEntries(new FormData(f)));d.close()}catch(err){alert(err.message)}finally{b.disabled=false}};
