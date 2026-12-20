@@ -33,11 +33,16 @@ const state={category:validGroup(params.get("category"))?params.get("category"):
 const searchable=new Map(items.map(m=>[m.id,norm([m.title,m.summary,m.role,titleOf(m.group),m.sub&&catTitle(m.sub),...(m.sections||[]).flatMap(s=>[s.title,...(s.steps||[])]),...(m.problems||[]),m.caution].join(" "))]));
 function count(id){return id==="all"?items.length:items.filter(m=>m.group===id).length}
 function meta(m){return '<div class="meta"><span>'+esc(m.group==="system"?catTitle(m.sub):titleOf(m.group))+'</span>'+(m.role?'<span class="role">· '+esc(m.role)+'</span>':'')+(m.kind==="pdf"?'<span class="role">· PDF</span>':'')+(m.status==="limited"?'<span class="limited">รอตรวจขั้นตอนภายใน</span>':'')+'</div>'}
-function card(m){
- const isGuide=m.kind==="guide", url=isGuide?localLink(m.id):safeUrl(m.url);
- const action=isGuide?"อ่านคู่มือ":m.kind==="pdf"?"เปิด PDF":m.kind==="admin"?"เปิดคู่มือผู้ดูแลระบบ":"เปิดอ่านข้อมูล";
+function entry(m){
+ const isGuide=m.kind==="guide",url=isGuide?localLink(m.id):safeUrl(m.url);
  const attrs=isGuide?' data-manual="'+esc(m.id)+'"':m.kind==="page"?"":' target="_blank" rel="noopener noreferrer"';
- return '<article class="card">'+meta(m)+'<h3><a href="'+url+'"'+attrs+'>'+esc(m.title)+'</a></h3><p>'+esc(m.summary)+'</p><div class="actions"><a class="action" href="'+url+'"'+attrs+'>'+action+'</a>'+(isGuide?'<a class="action secondary" href="'+safeUrl(m.url)+'" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบ ↗</a>':'')+'</div></article>';
+ const mark=m.kind==="pdf"?'<span class="entry-tag">PDF</span>':m.status==="limited"?'<span class="entry-tag pending-tag">รอตรวจ</span>':'';
+ return '<li class="directory-item"><a class="entry" href="'+url+'"'+attrs+'><span class="entry-title">'+esc(m.title)+'</span>'+mark+'<span class="entry-arrow" aria-hidden="true">›</span></a></li>';
+}
+function directory(ms){return '<ul class="directory-grid">'+ms.map(entry).join("")+'</ul>'}
+function systemDirectory(ms){
+ const subs=[...subcats,...Array.from(new Set(ms.filter(m=>!subcats.some(c=>c.id===m.sub)).map(m=>m.sub))).map(id=>({id,title:"คู่มือระบบอื่น ๆ"}))];
+ return subs.map(c=>{const matched=ms.filter(m=>m.sub===c.id);if(!matched.length)return "";return '<section class="subgroup"><h4>'+esc(c.title)+' <small>('+matched.length+')</small></h4>'+directory(matched)+'</section>'}).join("");
 }
 function renderCategories(){
  $("categories").innerHTML=[{id:"all",title:"ทั้งหมด"},...groups].map(g=>'<button type="button" class="category" data-category="'+g.id+'" aria-pressed="'+(state.category===g.id)+'"><span>'+esc(g.title)+'</span><small>'+count(g.id)+' รายการ</small></button>').join("");
@@ -50,19 +55,18 @@ function matching(){
  return items.filter(m=>(state.category==="all"||m.group===state.category)&&(!state.sub||m.sub===state.sub)&&words.every(w=>searchable.get(m.id).includes(w)));
 }
 function render(){
- const list=matching(), preview=state.category==="all"&&!norm(state.query);
+ const list=matching();
  $("clearSearch").hidden=!state.query;
- $("resultTitle").textContent=state.category==="all"?"ทุกหมวดหมู่":titleOf(state.category);
- $("resultCount").textContent=preview?list.length+" รายการ · เลือกหมวดเพื่อดูทั้งหมด":"พบ "+list.length+" รายการ";
+ $("resultTitle").textContent=state.category==="all"?"สารบัญทั้งหมด":titleOf(state.category);
+ $("resultCount").textContent="แสดง "+list.length+" รายการ";
  $("pending").hidden=!(state.category==="system"&&data.pending?.length);
  $("pendingList").innerHTML=(data.pending||[]).map(m=>'<li><strong>'+esc(m.title)+'</strong> — '+esc(m.note)+'</li>').join("");
  if(!list.length){$("results").innerHTML='<div class="empty">ไม่พบรายการที่ตรงกับคำค้น ลองใช้คำสั้น ๆ หรือเลือกหมวดทั้งหมด</div>';return}
- const grid=ms=>'<div class="grid">'+ms.map(card).join("")+'</div>';
  if(state.category==="all"){
-  $("results").innerHTML=groups.map(g=>{const ms=list.filter(m=>m.group===g.id);return ms.length?'<section class="group"><div class="group-head"><h3>'+esc(g.title)+' ('+ms.length+')</h3>'+(preview&&ms.length>3?'<button type="button" data-category="'+g.id+'">ดูทั้งหมด →</button>':'')+'</div>'+grid(preview?ms.slice(0,3):ms)+'</section>':''}).join("");
- }else if(state.category==="system"&&!state.sub&&!norm(state.query)){
-  $("results").innerHTML=subcats.map(c=>{const ms=list.filter(m=>m.sub===c.id);return ms.length?'<section class="group"><div class="group-head"><h3>'+esc(c.title)+' ('+ms.length+')</h3></div>'+grid(ms)+'</section>':''}).join("");
- }else $("results").innerHTML=grid(list);
+  $("results").innerHTML=groups.map(g=>{const ms=list.filter(m=>m.group===g.id);return ms.length?'<section class="group"><div class="group-head"><h3>'+esc(g.title)+' <small>('+ms.length+')</small></h3></div>'+(g.id==="system"?systemDirectory(ms):directory(ms))+'</section>':''}).join("");
+ }else if(state.category==="system"&&!state.sub){
+  $("results").innerHTML=systemDirectory(list);
+ }else $("results").innerHTML=directory(list);
 }
 function catalogUrl(){return "manuals.html"+(state.category!=="all"?"?category="+encodeURIComponent(state.category):"")}
 function setCategory(id){if(!validGroup(id))return;state.category=id;state.sub="";history.replaceState(null,"",catalogUrl());renderCategories();render();document.getElementById("categories").scrollIntoView({block:"nearest"});}
@@ -81,7 +85,7 @@ function openManual(id,push){
  const sections=m.sections||[];
  $("article").innerHTML=meta(m)+'<h1 tabindex="-1">'+esc(m.title)+'</h1><p class="lede">'+esc(m.summary)+'</p><div class="actions"><a class="action" href="'+safeUrl(m.url)+'" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบ ↗</a>'+(m.existing?'<a class="action secondary" href="'+safeUrl(m.existing)+'" target="_blank" rel="noopener noreferrer">ดูคู่มือเดิม</a>':'')+'</div><p class="date">คู่มือ v'+esc(data.version)+' · '+esc(data.updated)+'</p>'+(m.status==="limited"?'<aside class="callout"><strong>คู่มือเบื้องต้น — รอยืนยันขั้นตอนภายใน</strong><p>แสดงเฉพาะวิธีเข้าถึงระบบและแนวทางที่ยืนยันได้ ไม่ถือเป็นขั้นตอนที่ผ่านการทดสอบจริง</p></aside>':'')+'<nav class="toc" aria-label="หัวข้อคู่มือ">'+sections.map((s,i)=>'<a href="#step-'+i+'">'+esc(s.title)+'</a>').join("")+'</nav>'+sections.map((s,i)=>'<section id="step-'+i+'"><h2>'+esc(s.title)+'</h2><ol>'+s.steps.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol></section>').join("")+((m.problems||[]).length?'<section><h2>ปัญหาที่พบบ่อยและวิธีแก้ไข</h2><ul>'+m.problems.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></section>':'')+(m.caution?'<aside class="callout"><strong>ข้อควรทราบ</strong><p>'+esc(m.caution)+'</p></aside>':'');
  const rel=(m.related||[]).map(id=>byId.get(id)).filter(Boolean);
- $("related").innerHTML=rel.length?'<div class="related"><h2>คู่มือที่เกี่ยวข้อง</h2><div class="grid">'+rel.map(card).join("")+'</div></div>':"";
+ $("related").innerHTML=rel.length?'<div class="related"><h2>คู่มือที่เกี่ยวข้อง</h2>'+directory(rel)+'</div>':"";
  window.scrollTo(0,0);$("article").querySelector("h1").focus({preventScroll:true});
 }
 let toastTimer;
