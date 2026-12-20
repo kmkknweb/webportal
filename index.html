@@ -495,7 +495,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #a7874d;outline-offset:3p
 @media(max-width:900px){.hero{gap:10px;align-items:flex-start}}
 @media(max-width:600px){.topbar{height:64px;padding:0 14px}.logo-ring img{width:48px;height:48px}.hero{padding:16px 14px 10px}.quick-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-btn,.quick-btn.green,.quick-btn.yellow{font-size:13px;padding:12px;min-height:88px}.quick-btn[href="digital.html"]{min-height:54px}.footer{padding:14px;flex-wrap:wrap}.footer-right{text-align:left}}
 
-.portal-admin-panel{padding-bottom:14px}.portal-admin-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px}.portal-admin-link{display:flex;align-items:center;gap:10px;padding:11px 12px;min-height:48px;background:#faf7f1;border:1px solid #e6ded2;border-radius:9px;color:#791e2b;font-weight:600;text-decoration:none;font-size:14px;line-height:1.5}.portal-admin-link i{color:#94723d;font-size:17px}.portal-admin-link:hover{background:#f1ede5;border-color:#a7874d}@media(max-width:600px){.portal-admin-links{grid-template-columns:1fr;padding:0 12px;gap:8px}.portal-admin-link{font-size:13px;min-height:44px}}
+.portal-admin-panel{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:8px 2px 2px;border-top:1px solid #e6ded2}.portal-admin-title{margin:0;color:#756e64;font-size:12px;font-weight:600;line-height:1.5}.portal-admin-links{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}.portal-admin-link{display:inline-flex;align-items:center;gap:6px;padding:7px 0;min-height:36px;color:#791e2b;font-size:13px;line-height:1.5;font-weight:500;text-decoration:none;overflow-wrap:anywhere}.portal-admin-link i{font-size:12px;color:#94723d}.portal-admin-link:hover{text-decoration:underline}@media(max-width:600px){.portal-admin-panel{gap:2px 8px;padding-top:7px}.portal-admin-title{flex-basis:100%}.portal-admin-links{gap:0 12px}.portal-admin-link{font-size:12px;min-height:40px}}
 </style>
 </head>
 <body>
@@ -555,9 +555,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #a7874d;outline-offset:3p
 
 
   <main class="main">
-<section class="panel portal-admin-panel" aria-labelledby="portalAdminTitle"><div class="panel-head"><h2 class="panel-title" id="portalAdminTitle">การบริหารจัดการ (Admin)</h2></div><div class="portal-admin-links"><a class="portal-admin-link" href="admin.html" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>ผู้ดูแลระบบ Web Portal</span></a><a class="portal-admin-link" href="manuals.html?category=admin"><i class="fa-solid fa-book" aria-hidden="true"></i><span>คู่มือสำหรับผู้ดูแลระบบ</span></a></div></section>
+
 <section class="panel" id="announcements"><div class="panel-head"><h2 class="panel-title">ข่าวสารและประกาศล่าสุด</h2></div><div class="news-grid" id="newsList" aria-live="polite">กำลังโหลดประกาศ...</div></section>
 
+  <section class="portal-admin-panel" aria-labelledby="portalAdminTitle"><h2 class="portal-admin-title" id="portalAdminTitle">การบริหารจัดการ (Admin)</h2><div class="portal-admin-links"><a class="portal-admin-link" href="admin.html" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>ผู้ดูแลระบบ Web Portal</span></a><a class="portal-admin-link" href="manuals.html?category=admin"><i class="fa-solid fa-book" aria-hidden="true"></i><span>คู่มือสำหรับผู้ดูแลระบบ</span></a></div></section>
 </main>
 
   <footer class="footer">
