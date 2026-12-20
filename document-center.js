@@ -24,7 +24,7 @@ const items=[
  ...legacy.filter(x=>x.status==="published").map((x,i)=>({...x,id:"pdf-"+i,group:x.category,sub:x.category==="system"?"pdf":"",kind:"pdf",url:x.file})),
  {id:"history-shrine",group:"history",kind:"page",title:"ประวัติศาลเจ้า",summary:"ข้อมูลและประวัติของศาลเจ้าปึงเถ่ากงม่า ขอนแก่น",url:"about.html"},
  {id:"beliefs",group:"history",kind:"page",title:"ความเชื่อและข้อมูลเกี่ยวกับศาลเจ้า",summary:"ข้อมูลด้านความเชื่อที่เผยแพร่ไว้ใน Web Portal",url:"beliefs.html"},
- {id:"handover",group:"admin",kind:"admin",title:"คู่มือสำหรับผู้ดูแลระบบ (Handover)",summary:"เอกสารส่งมอบงานและคู่มือทางเทคนิคสำหรับดูแลระบบต่าง ๆ ของศาลเจ้า",url:"https://kmkknweb.github.io/handover/"}
+ {id:"handover",group:"admin",kind:"admin",title:"คู่มือสำหรับผู้ดูแลระบบ",summary:"เอกสารส่งมอบงานและคู่มือทางเทคนิคสำหรับดูแลระบบต่าง ๆ ของศาลเจ้า",url:"https://kmkknweb.github.io/handover/"}
 ];
 const byId=new Map(online.map(m=>[m.id,m]));
 const validGroup=id=>id==="all"||groups.some(g=>g.id===id);
