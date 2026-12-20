@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>คลังภาพและวิดีโอ | สมาคมปึงเถ่ากงม่าขอนแก่น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --rose-50:#fdf6f7; --rose-100:#f9eaed; --rose-200:#f0cdd3; --rose-300:#e3a8b2;
+  --rose-400:#d4818f; --rose-500:#c2606f; --rose-600:#a84858; --rose-700:#8c3847;
+  --rose-800:#6e2a36; --white:#ffffff; --text-dark:#000000; --text-mid:#000000; --text-soft:#000000;
+  --shadow-sm:0 2px 8px rgba(162,72,88,0.08); --shadow-md:0 8px 32px rgba(162,72,88,0.12);
+
+  /* เพิ่มสีแดงเลือดหมู */
+  --maroon:#7a0019;
+  --maroon-dark:#5c0013;
+  --maroon-light:#990022;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans Thai',sans-serif;background:var(--rose-100);color:#000;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:20;background:rgba(253,246,247,.94);
+  backdrop-filter:blur(12px);border-bottom:1px solid rgba(211,160,170,.3);
+  padding:0 24px;height:80px;display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:#000}
+.logo-ring{width:80px;height:80px;border-radius:0;border:none solid var(--rose-300);background:transparents ;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-ring img,.footer-logo img{width:100%;height:100%;object-fit:contain}
+.brand-text .name{font-family:'Noto Serif Thai',serif;font-size:18px;line-height:1.2}
+.brand-text .sub{font-size:13px;margin-top:2px}
+.nav{display:flex;gap:10px}
+
+/* เมนูทั่วไป */
+.nav a{
+  padding:8px 14px;
+  border-radius:999px;
+  text-decoration:none;
+  color:#000;
+  transition:.2s ease;
+}
+
+/* เมนูที่ active / hover ให้เด่นขึ้น */
+.nav a:hover,
+.nav a.active{
+  background:var(--maroon);
+  color:#fff;
+}
+
+/* ปุ่มกลับหน้าแรก */
+.btn-back{
+  padding:10px 16px;
+  border-radius:999px;
+  text-decoration:none;
+  background:var(--maroon);
+  color:#fff;
+  font-weight:500;
+  border:1px solid var(--maroon);
+  box-shadow:0 4px 14px rgba(122,0,25,.22);
+  transition:.2s ease;
+}
+.btn-back:hover{
+  background:var(--maroon-dark);
+  border-color:var(--maroon-dark);
+}
+
+/* ปุ่มใน hero + section link */
+.hero-actions a,
+.section-link{
+  display:inline-block;
+  padding:10px 16px;
+  border-radius:14px;
+  border:1px solid var(--maroon);
+  background:var(--maroon);
+  color:#fff;
+  text-decoration:none;
+  font-weight:500;
+  box-shadow:0 4px 14px rgba(122,0,25,.18);
+  transition:.2s ease;
+}
+.hero-actions a:hover,
+.section-link:hover{
+  background:var(--maroon-dark);
+  border-color:var(--maroon-dark);
+  color:#fff;
+}
+
+.hero{background:#fff;border-bottom:1px solid rgba(211,160,170,.25);padding:30px 24px 26px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--rose-600);letter-spacing:.1em;text-transform:uppercase;font-weight:500;margin-bottom:10px}
+.hero-eyebrow::before{content:'';display:block;width:20px;height:1px;background:var(--rose-400)}
+.hero h1{font-family:'Noto Serif Thai',serif;font-size:32px;line-height:1.35;margin-bottom:10px}
+.hero p{max-width:920px;line-height:1.9}
+.hero-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.main{max-width:1100px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.panel{background:#fff;border:1px solid rgba(211,160,170,.2);border-radius:18px;box-shadow:var(--shadow-sm);padding:22px}
+.panel h2{font-family:'Noto Serif Thai',serif;font-size:22px;margin-bottom:12px}
+.panel p{line-height:1.95;margin-bottom:12px}
+.panel ul{padding-left:20px}
+.panel li{line-height:1.85;margin-bottom:6px}
+.timeline{display:grid;grid-template-columns:160px 1fr;gap:14px;margin-top:8px}
+.timeline-year{font-weight:600;color:var(--rose-700)}
+.footer{background:#fff;border-top:1px solid rgba(211,160,170,.2);padding:20px 24px;display:flex;justify-content:space-between;gap:20px}
+.footer-left{display:flex;align-items:center;gap:12px}
+.footer-logo{width:28px;height:28px;border-radius:50%;overflow:hidden;border:1px solid var(--rose-200)}
+@media (max-width:900px){
+  .nav{display:none}
+  .hero h1{font-size:26px}
+  .timeline{grid-template-columns:1fr}
+}
+  .nav-link,
+.btn-back,
+.filter-chip{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-weight:600;
+  letter-spacing:0.3px;
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* Portal Modern Classic — visual layer only */
+:root{--rose-50:#faf8f4;--rose-100:#f8f7f4;--rose-200:#e6ded2;--rose-300:#d8c9b2;--rose-400:#a7874d;--rose-500:#94723d;--rose-600:#791e2b;--rose-700:#791e2b;--rose-800:#5c1420;--maroon:#791e2b;--maroon-dark:#5c1420;--text-dark:#39332c;--text-mid:#514b43;--text-soft:#756e64;--shadow-sm:0 2px 8px #302a2608;--shadow-md:0 6px 20px #302a2610}
+body{font-family:'Noto Sans Thai',sans-serif!important;background:#f8f7f4!important;color:#39332c}
+body::before{background-image:none!important}
+h1,h2,h3,h4,.brand-text .name,.brand-name,.brand-title,.panel-title,.section-title,.hero-title,.title{font-family:'Noto Sans Thai',sans-serif!important}
+button,input,select,textarea{font-family:'Noto Sans Thai',sans-serif}
+.topbar{background:#fff!important;border-bottom:1px solid #e6ded2!important;box-shadow:none}
+.brand-text .name,.brand-name,.brand-title{color:#791e2b;font-weight:600}
+.brand-text .sub,.brand-sub{color:#756e64}
+.hero{background:#fff!important;color:#39332c!important;border:1px solid #e6ded2;border-radius:12px;box-shadow:none}
+.hero h1,.hero h2,.hero-title,.hero p,.hero-text,.hero .subtitle,.hero .brand-text h1,.hero .brand-text small{color:#39332c!important}
+.hero-eyebrow{color:#94723d;letter-spacing:0}
+.panel,.card,.manual-card,.person-card,.news-card,.calendar-item,.summary-card,.control-panel,.viewer-card,.top-panel,.list-wrap,.preview,.meeting-card{background:#fff;border:1px solid #e6ded2;border-radius:12px;box-shadow:0 2px 8px #302a2608}
+.panel-title::before,.section-title::before{background:#a7874d}
+.panel-title,.section-title{font-weight:600}
+.btn-back,.back-btn,.nav-link,.btn-open,.btn-link,.action-btn,.btn-primary,.hero-actions a,.section-link{background:#791e2b!important;color:#fff!important;border-color:#791e2b!important;border-radius:8px;box-shadow:none}
+.btn-back:hover,.back-btn:hover,.nav-link:hover,.btn-open:hover,.btn-link:hover,.action-btn:hover,.btn-primary:hover{background:#5c1420!important;color:#fff!important}
+.filter-chip,.chip,.btn-download,.ghost-btn,.btn-secondary,.digital-action{border-radius:8px;box-shadow:none}
+.filter-chip.active,.chip.active,.mode-btn.active{background:#791e2b!important;color:white!important;border-color:#791e2b!important}
+.quick-btn.green,.quick-btn.yellow,.quick-btn.red{background:#fff;color:#39332c;border:1px solid #e6ded2;border-radius:12px;box-shadow:none}
+.quick-btn.green:hover,.quick-btn.yellow:hover,.quick-btn.red:hover{background:#faf5eb;color:#791e2b}
+.digital-action:first-child{background:#791e2b;color:white}
+.footer{background:#791e2b!important;color:#f5e7ce!important;border:0}
+.footer .footer-text,.footer .footer-text strong,.footer .footer-right,.footer #footerRight,.footer #footerTitle,.footer #footerCopy,.footer .copyright,.footer .assoc{color:#f5e7ce!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a7874d;outline-offset:2px}
+</style>
+<style>
+/* Portal visual alignment v3 */
+.topbar{height:76px;min-height:76px;padding:0 24px;box-sizing:border-box;background:#fff!important}
+.topbar .brand{min-width:0;gap:10px}.topbar .logo-ring,.topbar .logo{width:64px;height:64px;flex-shrink:0;background:transparent;border:0;box-shadow:none}.topbar .logo-ring img,.topbar .logo img{width:64px;height:64px;object-fit:contain}
+.topbar .brand-title,.topbar .brand-name,.topbar .brand-text .name{font-size:18px!important;font-weight:600;color:#791e2b!important;line-height:1.35}
+.topbar .brand-sub,.topbar .brand-text .sub{font-size:12px;color:#756e64}
+.topbar .btn-back,.topbar .back-btn,.topbar .nav-link{font-size:13px;border-radius:8px;white-space:nowrap;padding:9px 14px}
+.hero h1,.hero-title{font-size:clamp(20px,2.4vw,28px)!important;font-weight:600!important}
+.panel-head,.viewer-top,.preview-top,.viewer-toolbar,.status-strip{background:#faf8f4!important;border-color:#e6ded2!important}
+.hero::after,.hero::before{background-image:none!important}
+.manual-card,.person-card,.meeting-card,.item,.digital-item{border-color:#e6ded2;border-radius:12px}
+@media(max-width:600px){.topbar{height:64px;min-height:64px;padding:0 14px;gap:8px}.topbar .logo-ring,.topbar .logo,.topbar .logo-ring img,.topbar .logo img{width:48px;height:48px}.topbar .brand-title,.topbar .brand-name,.topbar .brand-text .name{font-size:13px!important}.topbar .brand-sub,.topbar .brand-text .sub{font-size:11px}.topbar .btn-back,.topbar .back-btn{font-size:11px;padding:8px}}
+.hero{max-width:1180px;margin:20px auto 0}.panel h2{color:#791e2b;font-weight:600}
+</style>
+<style>.mv{border-top:1px solid #eaded8;padding:12px 0}.mv summary{cursor:pointer;color:#791e2b;font-weight:600}.video-wrap{aspect-ratio:16/9;max-width:900px;margin:12px auto;background:#161616}.video-wrap iframe{width:100%;height:100%;border:0}.mv a{color:#791e2b}</style></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <div class="logo-ring"><img id="brandLogo" src="logo.png" alt="โลโก้"></div>
+    <div class="brand-text">
+      <div class="name" id="brandName">สมาคมปึงเถ่ากงม่าขอนแก่น</div>
+      <div class="sub" id="brandSub">ระบบสารสนเทศภายในสมาคม</div>
+    </div>
+  </a>
+  <nav class="nav">
+    <a href="index.html">หน้าแรก</a>
+    <a class="active" href="https://drive.google.com/file/d/1ZTSTxcjUyPrvwQkBQJ-FzgwrCYMaTkyh/view?usp=drivesdk">ข้อมูลสมาคม</a>
+    <a href="beliefs.html">เทพเจ้า</a>
+    <a href="people.html">บุคลากร</a>
+  </nav>
+  <a class="btn-back" href="index.html">กลับหน้าแรก</a>
+</header>
+
+<section class="hero"><div class="hero-eyebrow">Media Archive</div><h1>คลังภาพและวิดีโอ</h1><p>รวบรวมภาพประวัติศาสตร์ วิดีโอ และบทเพลงแห่งศรัทธาของศาลเจ้า</p></section>
+
+<main class="main">
+<section class="panel" id="historical-archive">
+    <h2>คลังภาพและวิดีโอประวัติศาสตร์</h2>
+    <p style="margin-bottom:6px">ศรัทธาข้ามกาลเวลา — จัดทำเมื่อวันที่ 19 ธันวาคม พ.ศ. 2569</p>
+    <p style="margin-bottom:4px"><a style="color:var(--maroon)" href="https://drive.usercontent.google.com/download?id=1TXLSuB_7JNm8CrLQKRS9Dn-VrwqYyn7K&amp;export=download&amp;confirm=t">ดาวน์โหลดวิดีโอประวัติศาลเจ้า (MP4)</a></p>
+    <p style="margin-bottom:0"><a style="color:var(--maroon)" href="https://drive.google.com/drive/folders/1xkDgOOPs7h-36QYHQVL7v8cu0uKAJHl7" target="_blank" rel="noopener noreferrer">คลังภาพประวัติศาสตร์ (เลือกดาวน์โหลดภาพ)</a></p>
+  </section>
+<section class="panel"><h2>บทเพลงแห่งศรัทธา</h2><details class="mv"><summary>แสงแห่งศรัทธา — ภาษาไทย</summary><div class="video-wrap"><iframe title="แสงแห่งศรัทธา — ภาษาไทย" data-src="https://drive.google.com/file/d/1YPVS-Bq07U0rQFWTo6wUD-PvEpHIA8dt/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p><a href="https://drive.google.com/file/d/1YPVS-Bq07U0rQFWTo6wUD-PvEpHIA8dt/view" target="_blank" rel="noopener noreferrer">เปิดใน Google Drive</a></p></details><details class="mv"><summary>แสงแห่งศรัทธา — ภาษาจีน</summary><div class="video-wrap"><iframe title="แสงแห่งศรัทธา — ภาษาจีน" data-src="https://drive.google.com/file/d/1wNcqbG8yv2riHVL3kfrgupQKIDa3aHTU/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p><a href="https://drive.google.com/file/d/1wNcqbG8yv2riHVL3kfrgupQKIDa3aHTU/view" target="_blank" rel="noopener noreferrer">เปิดใน Google Drive</a></p></details></section>
+</main>
+
+<footer class="footer">
+  <div class="footer-left">
+    <div class="footer-logo"><img id="footerLogo" src="logo.png" alt="โลโก้"></div>
+    <div><strong id="footerTitle">สมาคมปึงเถ่ากงม่าขอนแก่น</strong><br><span id="footerCopy">© พ.ศ. 2568 สงวนลิขสิทธิ์</span></div>
+  </div>
+  <div id="footerRight">ระบบสารสนเทศภายในสมาคม<br>สำหรับสมาชิกและกรรมการเท่านั้น</div>
+</footer>
+
+<script>
+async function loadJSON(path){const r=await fetch(path); if(!r.ok) throw new Error(path); return r.json();}
+async function initPage(){
+  let site={name:'สมาคมปึงเถ่ากงม่าขอนแก่น',subtitle:'ระบบสารสนเทศภายในสมาคม',logo:'logo.png',footer_title:'สมาคมปึงเถ่ากงม่าขอนแก่น',footer_text:'ระบบสารสนเทศภายในสมาคม\\nสำหรับสมาชิกและกรรมการเท่านั้น',copyright:'© พ.ศ. 2568 สงวนลิขสิทธิ์'};
+  try{const s=await loadJSON('data/site.json'); site={...site,...s};}catch(e){}
+  document.title=`คลังภาพและวิดีโอ | ${site.name}`;
+  document.getElementById('brandName').textContent=site.name;
+  document.getElementById('brandSub').textContent=site.subtitle||'';
+  document.getElementById('footerTitle').textContent=site.footer_title||site.name;
+  document.getElementById('footerCopy').textContent=site.copyright||'';
+  document.getElementById('footerRight').innerHTML=(site.footer_text||'').replace(/\\n|\n/g,'<br>');
+  ['brandLogo','footerLogo'].forEach(id=>document.getElementById(id).src=site.logo);
+}
+initPage();
+</script>
+<script>document.querySelectorAll('.mv').forEach(d=>d.addEventListener('toggle',()=>{const f=d.querySelector('iframe');if(d.open){document.querySelectorAll('.mv').forEach(other=>{if(other!==d)other.open=false});f.src=f.dataset.src}else{f.removeAttribute('src')}}));</script></body>
+</html>
