@@ -64,10 +64,15 @@ function validate(db,k,r,old){
  if('name' in r||schema[k].includes('name'))check(r.name?.trim())
  for(const [key,v] of Object.entries(r)){
   if((key==='x'||key==='y')&&v===null)continue
-  if(['points','fields','file','rev','deleted'].includes(key))continue
-  check(typeof v==='string'&&v.length<=4000||Number.isFinite(v)||typeof v==='boolean')
+  if(['points','fields','file','legacy','rev','deleted','imported'].includes(key))continue
+  if(['disabled','required'].includes(key))check(typeof v==='boolean')
+  else if(['x','y'].includes(key))check(unit(v))
+  else check(typeof v==='string'&&v.length<=4000)
  }
- if(k==='Types')find(db,'Categories',r.category)
+ if(k==='Types'){
+  const c=find(db,'Categories',r.category)
+  check(!c.disabled||old?.category===c.id)
+ }
  if(k==='FieldDefinitions'){
   find(db,'Types',r.type)
   check(['text','number','date','boolean','select'].includes(r.kind))
@@ -83,6 +88,7 @@ function validate(db,k,r,old){
   if(r.area){const a=find(db,'Areas',r.area);check(!r.plan||a.plan===r.plan)}
   if(r.plan){find(db,'Plans',r.plan);check(unit(r.x)&&unit(r.y))}
   else check(r.x==null&&r.y==null)
+  check(!r.fields||typeof r.fields==='object'&&!Array.isArray(r.fields))
   const fields={...old?.fields}
   for(const [id,v] of Object.entries(r.fields||{})){
    const f=find(db,'FieldDefinitions',id)
@@ -120,7 +126,7 @@ function mutate(db,q,user){
  const row={...old,id:old?.id||Utilities.getUuid()}
  if(action==='delete'){
   for(const list of Object.keys(schema))for(const x of db[list])if(!x.deleted)
-   check(!Object.values(x.fields||{}).includes(id)&&!Object.keys(x.fields||{}).includes(id)&&!['type','category','source','target','area','plan','equipment'].some(a=>x[a]===id),'IN_USE')
+   check(!Object.keys(x.fields||{}).includes(id)&&!['type','category','source','target','area','plan','equipment'].some(a=>x[a]===id),'IN_USE')
   row.deleted=true
  }else{
   check(action==='save'||action==='status'&&k==='Equipment')
@@ -164,7 +170,7 @@ function dispatch(q){
   const db=readDB(),k=q.table
   if(q.action==='list'){
    for(const name of Object.keys(schema))db[name]=db[name].filter(x=>!x.deleted)
-   return JSON.parse(JSON.stringify({...db,role},(key,v)=>key==='file'?undefined:v))
+   return JSON.parse(JSON.stringify({...db,role},(key,v)=>['file','legacy'].includes(key)?undefined:v))
   }
   if(q.action==='file'){
    check(['Plans','Attachments'].includes(k))
