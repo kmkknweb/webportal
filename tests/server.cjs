@@ -87,3 +87,15 @@ if(require.main===module){
  assert.equal(list().Attachments.length,1)
  console.log('snapshot folder and placement checks passed')
 }
+if(require.main===module){
+ const cell=sheets.Plans.getDataRange().getValues()[1]
+ const plan=JSON.parse(cell[1])
+ cell[1]=JSON.stringify({...plan,review:'[]'})
+ const q={token:'a',table:'Plans',id:plan.id,rev:1,action:'delete'}
+ assert.equal(call(q).error,'REVIEW_ONLY')
+ assert.equal(call({...q,action:'save',data:{name:'new'}}).error,'REVIEW_ONLY')
+ assert.equal(call({token:'a',table:'Equipment',action:'save',data:{name:'new',type:'cat0t0',status:'ปกติ',plan:plan.id,x:.4,y:.5}}).error,'REVIEW_ONLY')
+ vm.runInContext(fs.readFileSync('isms-apps-script/Check.gs','utf8'),app)
+ assert.throws(()=>app.checkISMSFiles(),/CHECK_FAILED/)
+ console.log('review guard and incomplete snapshot checks passed')
+}
