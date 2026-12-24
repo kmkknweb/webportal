@@ -22,7 +22,7 @@ function node(parent,tag,text,cls){
 async function run(fn){
  if(busy)return
  busy=true;document.body.classList.add('busy');msg.textContent='กำลังดำเนินการ…'
- try{await fn();msg.textContent='พร้อมใช้งาน'}
+ try{await fn();if(msg.textContent==='กำลังดำเนินการ…')msg.textContent='พร้อมใช้งาน'}
  catch(e){msg.textContent=e.message;if(modal.open)node(modal,'p',e.message)}
  finally{busy=false;document.body.classList.remove('busy')}
 }
@@ -39,7 +39,7 @@ async function api(action,args={}){
 }
 const get=(k,id)=>db[k].find(x=>x.id===id)||{}
 const name=id=>[...db.Equipment,...db.Areas,...db.Types,...db.Categories,...db.Plans].find(x=>x.id===id)?.name||id
-const options=k=>db[k].map(r=>[r.id,r.name])
+const options=k=>db[k].filter(r=>!r.review).map(r=>[r.id,r.name])
 function select(p,arr,v='',hint='เลือก'){
  const s=node(p,'select');s.add(new Option(hint,''))
  for(const a of arr){let [id,t]=Array.isArray(a)?a:[a,a];s.add(new Option(t,id))}
@@ -122,7 +122,7 @@ function edit(k,r={},preset={},mode=k){
  })}
 }
 function manage(p,k,r){
- if(!admin)return
+ if(!admin||r.review)return
  btn(p,'แก้ไข',()=>edit(k,r));btn(p,'ลบ',()=>confirm('ยืนยันลบ '+(r.name||r.kind)+' ?')&&save(k,r,{},'delete'))
 }
 function docs(p,id){
@@ -223,9 +223,26 @@ async function render(){
  }
 }
 async function map(p){
+ const available=db.Plans.filter(r=>!placing||!r.review)
+ if(placing&&!available.length){
+  node(p,'p','ผังตรวจสอบใช้ปักหมุดไม่ได้ กรุณาเพิ่มผังที่ตรวจแล้วในตั้งค่า')
+  btn(p,'ยกเลิก',()=>go(2))
+  return ()=>{}
+ }
  if(!db.Plans.length){node(p,'p','ยังไม่มีผัง กรุณาเพิ่มภาพในตั้งค่า');return ()=>{}}
- if(!get('Plans',plan).id)plan=db.Plans[0].id
- const choose=select(p,options('Plans'),plan);choose.options[0].disabled=true
+ if(!available.some(r=>r.id===plan))plan=available[0].id
+ const review=get('Plans',plan).review
+ const overlay=new Map(review?JSON.parse(review).map(([id,x,y])=>[id,{x,y}]):[])
+ let showOverlay=true
+ if(review){
+  node(p,'article','ผังต้นฉบับสำหรับตรวจสอบ · หมุดเป็นพิกัดเดิม ยังไม่ได้ยืนยันตำแหน่ง')
+  const toggle=btn(p,'ซ่อนหมุดเทียบภาพ',()=>{
+   showOverlay=!showOverlay
+   toggle.textContent=showOverlay?'ซ่อนหมุดเทียบภาพ':'แสดงหมุดเทียบภาพ'
+   draw()
+  })
+ }
+ const choose=select(p,available.map(r=>[r.id,r.name]),plan);choose.options[0].disabled=true
  choose.onchange=()=>run(()=>{plan=choose.value;return render()})
  let x=0,y=0,scale=1,draft,marker
  const zoom=(n,a=box.clientWidth/2,b=box.clientHeight/2)=>{
@@ -257,8 +274,8 @@ async function map(p){
  }
  const pins=node(box,'div')
  let list=[]
- function pin(parent,r,t,color){
-  const b=btn(parent,t,()=>details(r),'pin');b.style.left=x+r.x*w*scale+'px';b.style.top=y+r.y*h*scale+'px';b.style.background=color
+ function pin(parent,r,t,color,position=r){
+  const b=btn(parent,t,()=>details(r),'pin');b.style.left=x+position.x*w*scale+'px';b.style.top=y+position.y*h*scale+'px';b.style.background=color
   b.title=r.name||'';if(placing)b.style.pointerEvents='none'
   if(r.id===focusId)b.style.outline='4px solid gold'
   return b
@@ -268,10 +285,11 @@ async function map(p){
   pins.replaceChildren()
   for(const r of list){
    const t=get('Types',r.type)
-   if(r.plan!==plan||layers.has(t.category))continue
+   const pos=review?overlay.get(r.id):r.plan===plan?r:null
+   if(!pos||layers.has(t.category)||review&&!showOverlay)continue
    const camera=['cat0t0','cat0t1'].includes(r.type)
    const color=camera&&r.zone==='outdoor'&&r.status===states[0]?'#1760a7':['#187347','#c13136','#bd5500','#666','#77528c','#805637'][states.indexOf(r.status)]
-   pin(pins,r,camera?(r.id.match(/\d+$/)?.[0]||r.id.slice(0,4)):t.icon||get('Categories',t.category).icon||t.name.slice(0,3),color)
+   pin(pins,r,camera?(r.id.match(/\d+$/)?.[0]||r.id.slice(0,4)):t.icon||get('Categories',t.category).icon||t.name.slice(0,3),color,pos)
   }
   if(draft)pin(pins,draft,'＋','#222')
  }
