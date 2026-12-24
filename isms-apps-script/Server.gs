@@ -147,10 +147,21 @@ function folder(k){
  check(!f.isTrashed()&&f.getParents().next().getId()===p.getProperty('ROOT'))
  return f
 }
+function detectedMime(b,declared){
+ // Historical Drive uploads may have PNG/JPEG metadata but WebP bytes.
+ if(!['image/png','image/jpeg','image/webp'].includes(declared))return declared
+ const tag=i=>String.fromCharCode(...b.slice(i,i+4))
+ if(b.length>=30&&tag(0)==='RIFF'&&tag(8)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(tag(12))){
+  const size=[4,5,6,7].reduce((n,i)=>n+(b[i]&255)*256**(i-4),0)
+  check(size===b.length-8)
+  return 'image/webp'
+ }
+ return declared
+}
 function verify(k,m,b){
  check(b.length>0&&b.length<=4000000)
  const h=b.slice(0,8).map(x=>x&255).join(',')
- check(m==='image/png'&&h.startsWith('137,80,78,71,13,10,26,10')||m==='image/jpeg'&&h.startsWith('255,216,255,')||k==='Attachments'&&m==='application/pdf'&&h.startsWith('37,80,68,70,45,'))
+ check(m==='image/webp'&&detectedMime(b,'image/png')==='image/webp'||m==='image/png'&&h.startsWith('137,80,78,71,13,10,26,10')||m==='image/jpeg'&&h.startsWith('255,216,255,')||k==='Attachments'&&m==='application/pdf'&&h.startsWith('37,80,68,70,45,'))
 }
 function upload(k,u){
  check(u?.body?.length<5400000)
@@ -165,6 +176,10 @@ function dispatch(q){
  check(a.ok===true&&a.result&&typeof a.result==='object','AUTH')
  const actor=a.result[p.getProperty('IDENTITY')||''],roles=JSON.parse(p.getProperty('ROLES')||'{}')
  const role=typeof actor==='string'&&actor&&Object.prototype.hasOwnProperty.call(roles,actor)?roles[actor]:'viewer'
+ check(['admin','operator','viewer'].includes(role),'DENIED')
+ if(p.getProperty('RESTRICTED')!=='false'){
+  check(typeof actor==='string'&&actor&&Object.prototype.hasOwnProperty.call(roles,actor),'DENIED')
+ }
  const user={actor:role==='viewer'?'viewer':actor,role}
  return locked(()=>{
   const db=readDB(),k=q.table
@@ -176,7 +191,7 @@ function dispatch(q){
    check(['Plans','Attachments'].includes(k))
    const f=DriveApp.getFileById(find(db,k,q.id).file)
    check(!f.isTrashed()&&f.getParents().next().getId()===folder(k).getId()&&f.getSize()<=4000000)
-   const b=f.getBlob().getBytes(),mime=f.getMimeType()
+   const b=f.getBlob().getBytes(),mime=detectedMime(b,f.getMimeType())
    verify(k,mime,b)
    return 'data:'+mime+';base64,'+Utilities.base64Encode(b)
   }
