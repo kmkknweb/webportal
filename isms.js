@@ -100,7 +100,7 @@ function edit(k,r={},preset={},mode=k){
  }
  let file
  if(!r.id&&['Attachments','Plans'].includes(k)){
-  file=node(form,'input');file.type='file';file.required=true;file.accept='image/png,image/jpeg'+(k==='Attachments'?',application/pdf':'')
+  file=node(form,'input');file.type='file';file.required=true;file.accept='image/png,image/jpeg,image/webp'+(k==='Attachments'?',application/pdf':'')
  }
  node(form,'button','บันทึก').type='submit'
  form.onsubmit=e=>{e.preventDefault();run(async()=>{
