@@ -35,7 +35,7 @@ function importCCTV_(write){
    try{
     const file=DriveApp.getFileById(c.imageId)
     check(!file.isTrashed()&&file.getSize()<=4000000&&file.getParents().next().getId()===p.getProperty('IMAGE_'+c.zone))
-    bytes=file.getBlob().getBytes();mime=file.getMimeType();verify('Plans',mime,bytes)
+    bytes=file.getBlob().getBytes();mime=detectedMime(bytes,file.getMimeType());verify('Plans',mime,bytes)
    }catch(e){errors.push('image')}
    const r={id,name:c.name,type:c.zone==='indoor'?'cat0t0':'cat0t1',model:c.model,zone:c.zone,location:c.location,
     status:state,installed:date,notes:c.notes,angle:c.angle,plan,x:c.x/100,y:c.y/100,legacy,cameraResolution:c.resolution}
