@@ -17,7 +17,7 @@ function bindStaging(){
    check(s&&s.getRange(1,1,1,2).getDisplayValues()[0].join(',')==='id,json','SCHEMA')
   }
   const ids={BOOK:book.getId(),ROOT:root.getId(),RESTRICTED:'true'}
-  for(const k of ['Plans','Attachments'])ids[k]=one(root.getFoldersByName(k)).getId()
+  for(const k of ['Plans','Attachments','Snapshot'])ids[k]=one(root.getFoldersByName(k)).getId()
   for(const [k,v] of Object.entries(ids))check(!p.getProperty(k)||p.getProperty(k)===v,'CONFLICT')
   p.setProperties(ids,false)
   return 'Bound staging only'
