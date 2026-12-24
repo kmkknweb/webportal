@@ -64,7 +64,7 @@ function validate(db,k,r,old){
  if('name' in r||schema[k].includes('name'))check(r.name?.trim())
  for(const [key,v] of Object.entries(r)){
   if((key==='x'||key==='y')&&v===null)continue
-  if(['points','fields','file','legacy','rev','deleted','imported'].includes(key))continue
+  if(['points','fields','file','legacy','rev','deleted','imported','snapshot'].includes(key))continue
   if(['disabled','required'].includes(key))check(typeof v==='boolean')
   else if(['x','y'].includes(key))check(unit(v))
   else check(typeof v==='string'&&v.length<=4000)
@@ -189,8 +189,10 @@ function dispatch(q){
   }
   if(q.action==='file'){
    check(['Plans','Attachments'].includes(k))
-   const f=DriveApp.getFileById(find(db,k,q.id).file)
-   check(!f.isTrashed()&&f.getParents().next().getId()===folder(k).getId()&&f.getSize()<=4000000)
+   const record=find(db,k,q.id)
+   const origin=k==='Attachments'&&record.imported&&record.snapshot?'Snapshot':k
+   const f=DriveApp.getFileById(record.file)
+   check(!f.isTrashed()&&f.getParents().next().getId()===folder(origin).getId()&&f.getSize()<=4000000)
    const b=f.getBlob().getBytes(),mime=detectedMime(b,f.getMimeType())
    verify(k,mime,b)
    return 'data:'+mime+';base64,'+Utilities.base64Encode(b)
