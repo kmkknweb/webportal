@@ -251,7 +251,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:600px){.topbar{height:64px;min-height:64px;padding:0 14px;gap:8px}.topbar .logo-ring,.topbar .logo,.topbar .logo-ring img,.topbar .logo img{width:48px;height:48px}.topbar .brand-title,.topbar .brand-name,.topbar .brand-text .name{font-size:13px!important}.topbar .brand-sub,.topbar .brand-text .sub{font-size:11px}.topbar .btn-back,.topbar .back-btn{font-size:11px;padding:8px}}
 .card{max-width:760px}.card::before{background:#a7874d;height:3px}.logo-box{background:transparent;border:0;box-shadow:none;width:64px;height:64px}.notice{background:#faf8f4;border-color:#e6ded2;border-radius:12px}.menu .btn{border-radius:12px;border-color:#e6ded2;box-shadow:none}.footer{padding:16px;border-radius:8px}
 </style>
-</head>
+<style>html.plan-locked body>*:not(#planGate){display:none!important}#planGate{box-sizing:border-box;max-width:420px;margin:8vh auto;padding:28px;background:#fff;border:1px solid #e6ded2;border-top:4px solid #a7874d;border-radius:12px;text-align:center;color:#791e2b;font-family:'Noto Sans Thai',sans-serif}#planGate form{display:grid;gap:12px;text-align:left}#planGate input,#planGate button,#planLogout{font:inherit;padding:12px;border-radius:8px;border:1px solid #e6ded2}#planGate button,#planLogout{background:#791e2b;color:white;cursor:pointer}#planLogout{display:block;margin:16px auto}#planGate a{color:#791e2b}</style><script src="plan-auth.js"></script></head>
 <body>
   <div class="back-wrap">
   <a href="index.html" class="back-btn">← กลับหน้าแรก</a>
@@ -297,6 +297,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="arrow">›</div>
   </a>
 
+  <a class="btn" href="cctv.html"><div class="btn-left"><div class="icon">📹</div><div class="texts"><strong>ระบบกล้องวงจรปิด</strong><span>CCTV System · อยู่ระหว่างจัดทำ</span></div></div><div class="arrow">›</div></a>
   <a class="btn" href="construcplan.html">
     <div class="btn-left"><div class="icon">🏛️</div><div class="texts"><strong>แบบแปลนพื้นที่และผังอาคาร</strong><span>Building & Area Plans</span></div></div><div class="arrow">›</div>
   </a>
