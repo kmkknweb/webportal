@@ -8,13 +8,19 @@ def route(r):
     path=r.request.url.split('/')[-1]
     if path=='api':
         print(r.request.post_data,file=server.stdin,flush=True)
-        r.fulfill(body=server.stdout.readline(),content_type='application/json')
+        response=json.loads(server.stdout.readline())
+        if json.loads(r.request.post_data)['action']=='list' and response.get('ok') and review:
+            data=response['result']
+            data['Plans'][0]['review']=json.dumps([[data['Equipment'][0]['id'],.3,.4]])
+            for item in data['Equipment']:item.pop('plan',None)
+        r.fulfill(body=json.dumps(response),content_type='application/json')
     elif path in ['isms.html','isms.js']:
         r.fulfill(body=Path(path).read_text().replace("const endpoint=''","const endpoint='/api'"),content_type='text/html; charset=utf-8' if path.endswith('html') else 'application/javascript; charset=utf-8')
     else:r.abort()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     for width in [1280,390]:
+        review=False
         p=b.new_page(viewport={'width':width,'height':830},has_touch=True)
         p.set_default_timeout(3500)
         p.route('**/*',route)
@@ -22,7 +28,7 @@ with sync_playwright() as pw:
         p.goto('https://test.invalid/isms.html')
         def click(s):p.get_by_text(s,exact=True).first.click()
         def fill(k,v):p.locator('[name='+k+']').fill(v)
-        def ready():p.wait_for_selector('body:not(.busy)');assert p.locator('#msg').inner_text()=='พร้อมใช้งาน',p.locator('#msg').inner_text()
+        def ready():p.wait_for_selector('body:not(.busy)');assert p.locator('#msg').inner_text() in ['พร้อมใช้งาน','บันทึกแล้ว'],p.locator('#msg').inner_text()
         n='Device'+str(width)
         click('รายการ');click('+ อุปกรณ์');fill('name',n)
         p.select_option('[name=type]','cat1t0');click('บันทึก');ready()
@@ -50,6 +56,12 @@ with sync_playwright() as pw:
             p.locator('dialog select[multiple]').select_option(index=1)
             click('บันทึก');ready();item();click('ดู Device1280')
             assert 'ดู Device390' in p.locator('dialog').inner_text()
+        review=True
+        p.reload();click('ผัง');ready()
+        assert p.locator('.pin').count()==1
+        click('ซ่อนหมุดเทียบภาพ');assert p.locator('.pin').count()==0
+        click('แสดงหมุดเทียบภาพ');p.locator('.pin').click()
+        assert p.locator('dialog h2').inner_text()=='Device1280'
         print(width,'passed')
         p.close()
     b.close()
