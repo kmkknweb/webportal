@@ -1,0 +1,42 @@
+# ISMS — Infrastructure & Safety Management System
+ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย ศาลเจ้าปึงเถ่ากงม่าขอนแก่น
+ข้อกำหนด 24 ธันวาคม 2569 — อ่านคู่กับ TASKS.md
+
+## 1. เป้าหมายและขอบเขต
+ผังกลางและทะเบียนอุปกรณ์ทางเทคนิค: มีอะไร อยู่ที่ไหน ทำหน้าที่อะไร สถานะใด ควบคุมหรือเชื่อมโยงกับอะไร และมีแบบหรือทะเบียนทรัพย์สินใดเกี่ยวข้อง ไม่ใช่ระบบ IoT, เปิดปิดอุปกรณ์จริง, live CCTV, AI, บัญชี หรือระบบซ่อมบำรุงใหม่ ไม่ต้องวาดสายไฟ/ท่อจริงทุกเส้นหรือบันทึกหลอดประดับทุกดวง
+
+## 2. ระบบเดิมและความปลอดภัยในการพัฒนา
+Repo หลัก kmkknweb/webportal; ระบบทรัพย์สิน kmkknweb/assetmgmt. สร้าง isms.html และไฟล์ประกอบแยกใน branch feature/isms จาก main ล่าสุด ห้ามแก้หรือลบ cctv.html, Code.gs เดิม, ฐานข้อมูล CCTV, Drive เดิม, admin.html, plan-auth.js, systemsportal.html หรือ viewers production ระหว่างพัฒนา; การเปลี่ยน auth/menu ที่จำเป็นให้เตรียม patch แยกเพื่ออนุมัติและทดสอบ staging. ตรวจสอบโค้ดจริงก่อนใช้ อย่าสันนิษฐานว่า Code.gs ใน root คือ backend CCTV. ใช้ HTML/CSS/JS, GitHub Pages, Apps Script, Google Sheets, Drive. ใช้ login ส่วนกลางเดิม (portalToken ใน sessionStorage และ server-side validation ผ่าน getSettings ตามระบบจริง); ตรวจสอบ allowlist next และสิทธิ์ admin จริง ไม่สร้าง login ซ้ำ ไม่ให้ client เป็นผู้ตัดสินสิทธิ์เอง. ทุก API ต้องตรวจสอบสิทธิ์ตามการกระทำ; ไม่เปิดข้อมูลส่วนตัวผ่าน GET สาธารณะ ไม่เผยแพร่ผัง ภาพกล้อง เอกสาร token หรือ secrets ลง repo. ใช้ Script Properties/config สำหรับ IDs และ endpoint ที่จำเป็น; ไม่เปลี่ยน sharing. หากเข้าถึงบริการจริงไม่ได้ให้เตรียม setup/deploy และระบุ blocker ห้ามอ้างว่า deploy แล้ว.
+
+## 3. ฐานข้อมูลและ backend
+สร้าง Apps Script ใหม่ในโฟลเดอร์ isms-apps-script และ Google Sheets ทดสอบใหม่ ไม่เขียนต้นฉบับ. ระยะสุดท้าย ISMS ใช้ Apps Script จัดการอุปกรณ์หนึ่งชุด workbook หนึ่งไฟล์ Drive root หนึ่งแห่งพร้อมโฟลเดอร์ย่อย; login และ Asset Management เดิมยังแยก. เสนอชีต Equipment, Categories, FieldDefinitions, FieldValues, EquipmentRelations, Plans, Areas, Attachments, DocumentLinks, History, Settings (ปรับได้ถ้าไม่เสียความสามารถ). ไม่มี Maintenance/RepairOrders ซ้ำ. ใช้ immutable IDs, referential integrity, soft delete, validation, LockService สำหรับ concurrent writes, idempotent setup/migration, timestamps/actor จาก server, audit history, structured errors. ไม่เก็บภาพ base64 ใน Sheets. รองรับหลายไฟล์ต่ออุปกรณ์; ตรวจสอบสิทธิ์ file ID, folder, MIME, ขนาด และการเข้าถึงทุกครั้ง; ใช้ไฟล์ Drive เดิมเป็น reference เมื่อปลอดภัย. ไม่สร้างข้อมูลจริงจากการเดา.
+
+## 4. หมวดและประเภท Dynamic
+เริ่มต้น CCTV (กล้องภายใน/ภายนอก, NVR/DVR, PoE switch), ไฟฟ้า (MDB, DB, ตู้ควบคุม, breaker, meter), ไฟส่องสว่าง (หลอด/โคม, เสาสปอร์ตไลท์, ไฟฉุกเฉิน), ไฟประดับ (กลุ่มตามพื้นที่/วงจร/หลังคา), ประปา (ถัง, ปั๊ม, วาล์ว, มิเตอร์, กรอง), ความปลอดภัย (ถังดับเพลิง, smoke detector, alarm), ปรับอากาศ/ระบายอากาศ, เสียง (ลำโพง/amp/mic), อื่นๆ. Admin เพิ่มหมวด/ประเภทได้จากตั้งค่าหรือฟอร์มเพิ่มอุปกรณ์ กำหนด icon, custom fields, text/number/date/select/boolean, unit, required/optional, choices, order, enable/disable โดยไม่ redeploy และไม่ทำข้อมูลเก่าหาย. ตัวอย่าง CCTV resolution/angle, ถัง capacity/material, ปั๊ม watts/pressure, breaker amps/circuit, spotlight watts/quantity, extinguisher type/weight/expiry. ไม่บังคับทุกช่อง; ลงทะเบียนก่อนเติมทีหลังได้. สปอร์ตไลท์ใหญ่แยกเสา ไฟประดับเล็กบันทึกเป็นกลุ่มและจำนวน.
+
+## 5. ทะเบียนอุปกรณ์
+ID, ชื่อ, หมวด/ประเภท, ยี่ห้อ/รุ่น, จำนวน/หน่วย, ตำแหน่งข้อความ, อาคาร/พื้นที่/zone, วันที่ติดตั้ง, สถานะ, หมายเหตุ, รูปและเอกสารหลายไฟล์, assetId/assetName (optional), custom fields, planId และ normalized x/y (optional), angle เมื่อเกี่ยวข้อง, relationships, updatedAt/actor. ไม่บังคับตำแหน่งหรือทะเบียนทรัพย์สิน. รองรับค้นหา กรอง เพิ่ม แก้ไข ย้าย ยกเลิก และประวัติ. ไม่ลบข้อมูลที่มีการอ้างอิงโดยไม่จัดการอย่างปลอดภัย.
+
+## 6. ผังกลางและพื้นที่
+ผังอ้างอิงจริงจาก Drive; ตรวจสอบขนาดและพิกัดต้นฉบับ CCTV indoor/outdoor ก่อนรวม ห้ามเดาสัดส่วนหรือใช้ภาพ composite ที่ยังไม่ยืนยันเป็นหลักฐาน. รองรับหลายผัง/ชั้น, filter indoor/outdoor/all, layer toggles ตามหมวด, status filter, search, zoom/pan/pinch, compact icons ขนาดอ่านได้คงที่, click detail, admin add/move ด้วย draft + confirm/cancel, register ก่อนปักหมุดได้. เก็บพิกัดสัมพัทธ์กับขนาดภาพจริง. แสดงพื้นที่/ห้องแบบ clickable boundary (เช่น ห้องน้ำ ห้องประชุม ห้องครัว โถง อาคารหลัง) เลือกแล้วแสดงอุปกรณ์และแบบที่เกี่ยวข้อง. ไม่ต้องปักทุกชิ้น. แยก icon ตามประเภท; CCTV รักษาเลขเดิมและสีปกติภายในเขียว ภายนอกน้ำเงิน เสียแดง ซ่อมเทา; อื่นๆ ปกติเขียว เสียแดง รอแก้ไขส้ม ซ่อมเทา และ legend ชัดเจน.
+
+## 7. ความสัมพันธ์อุปกรณ์
+Many-to-many, directed typed relations: controls, supplies power, supplies water, connects, part-of, serves area และ reverse display. เลือกหลายอุปกรณ์ได้ เชื่อมทีหลังได้ ข้ามหมวดได้. ตัวอย่าง ตู้ควบคุมมี breaker 2 ตัว ตัวแรกควบคุม spotlight 1–3 ตัวที่สอง 4–7; กดเสาเห็น breaker และตู้ กดตู้เห็นอุปกรณ์ปลายทาง; ถัง→ปั๊ม→วาล์ว→ห้องน้ำ; breaker→pump/NVR; NVR→cameras. แสดงทั้งความสัมพันธ์โดยตรงและลำดับที่เกี่ยวข้องอย่างชัดเจน ป้องกัน loop ใน traversal. กดนำทางไปอุปกรณ์บนผังและ highlight/เส้นเฉพาะที่เลือก ไม่แสดงทุกเส้นตลอดเวลา ไม่อ้างว่าเป็นแนวเดินสายจริง. ไม่สร้างความสัมพันธ์สมมติใน production.
+
+## 8. สถานะและประวัติ
+ปกติ, ชำรุด, รอแก้ไข, อยู่ระหว่างซ่อม, ไม่ใช้งาน, ยังไม่ตรวจสอบ. Quick status สำหรับผู้ได้รับสิทธิ์ ไม่ต้องเปิด admin edit ทั้งหมด. บันทึกวันที่พบปัญหา อาการ หมายเหตุการแก้ไข ผู้ดำเนินการ เวลา และ old/new value. เป็นสถานะที่คนบันทึก ไม่ใช่ real-time. เก็บ audit การเพิ่ม/แก้/ย้าย/ลบ/เปลี่ยนความสัมพันธ์. ไม่สร้างใบงานซ่อม ประวัติใบงาน ค่าใช้จ่าย รอบบำรุงรักษา การอนุมัติ คลังหรือบัญชีซ้ำ.
+
+## 9. เอกสาร
+คง construcplan.html, electricity.html, water.html และระบบ viewer เดิม. อุปกรณ์/พื้นที่เชื่อมหลายแบบได้ เอกสารเดียวเชื่อมหลายอุปกรณ์ได้. เปิดแบบ/หน้าที่เกี่ยวข้องโดยตรงเมื่อ viewer รองรับจริง; ตรวจสอบ access และ deep link ก่อนใช้. ไม่ duplicate ไฟล์. รูปอุปกรณ์ ตำแหน่ง ป้ายรุ่น ภายในตู้ เบรกเกอร์ คู่มือ เอกสารเทคนิค รองรับหลาย attachment.
+
+## 10. Asset Management integration (optional per equipment)
+Repo kmkknweb/assetmgmt มี maintenance/index.html, maintenance/maintenance.html, maintenance/history.html. ตรวจสอบ schema/API และ flow จริงก่อนแก้. เพิ่มช่องรหัสทะเบียนทรัพย์สินและชื่อทะเบียนทรัพย์สินใน ISMS ทุกประเภท กรอก/แก้ภายหลังได้ ใช้รหัสที่ตรงทะเบียนเดิมเป็น key ไม่ใช้ชื่อ. ไม่มีรหัส: ปิดปุ่มแจ้งซ่อม/บำรุงรักษา แสดงเหตุผล ไม่ส่งข้อมูล ไม่สร้างรายการทรัพย์สินหรือใบซ่อม แต่ ISMS ทำงานได้ทุกฟังก์ชันอื่น. มีรหัส: เปิดหน้าซ่อมเดิมพร้อมส่ง assetId ที่ encode แล้ว เช่น maintenance.html?assetId=... (เป็นแนวทาง ยังไม่ยืนยัน contract). ระบบปลายทางตรวจสอบรหัสจริง เลือกทรัพย์สินให้อัตโนมัติหลัง auth; รหัสผิด/ไม่พบแจ้งเตือน ไม่เลือกตัวอื่น ไม่บันทึกใบงานอัตโนมัติ เจ้าหน้าที่ตรวจและบันทึกเอง. ไม่ส่ง token ใน URL. หากต้องแก้ repo assetmgmt ให้เตรียม patch/branch แยก ขออนุมัติก่อน production. ถ้า integration ยังไม่พร้อม ให้แสดงข้อจำกัดจริง ไม่อ้างว่าสำเร็จ และไม่บล็อก ISMS.
+
+## 11. UI และสิทธิ์
+ภาษาไทย Noto Sans Thai, แดงเลือดหมู/ทอง/ขาว, โลโก้เดิม, responsive, ขอบโค้งสะอาด. เมนูภาพรวม ผัง รายการ เอกสาร ประวัติ ตั้งค่า. Dashboard จำนวนรวม/แยกหมวด/สถานะ/ปัญหา/ล่าสุด กดกรองได้จากข้อมูลจริง. Modal เพิ่ม/แก้/รายละเอียด, loading/error/success, ป้องกัน submit ซ้ำ, version. ผู้ใช้ทั่วไปดู/ค้น/เปิดเอกสารตามสิทธิ์และ quick status หากอนุญาต; admin จัดการข้อมูล ประเภท ผัง พื้นที่ ความสัมพันธ์ เอกสาร ทะเบียนทรัพย์สิน. ตรวจสอบ server-side ทุกครั้ง.
+
+## 12. CCTV migration และ cutover
+เดิมเคยมี 28 กล้อง (14 ภายใน 14 ภายนอก) ตรวจสอบล่าสุดจริง; copy เท่านั้นใน staging. รักษา IDs/เลขเดิม zone รุ่น resolution สถานะ พิกัด angle รูป notes วันที่ติดตั้ง (อาจอยู่ใน notes) ประวัติ. ตรวจสอบความคลาดเคลื่อนของพิกัด/ความละเอียดและข้อมูลไม่ทราบ ไม่เติมจากการเดา. ตรวจสอบภาพ Drive และสิทธิ์. Migration idempotent, reconciliation รายรายการ, ไม่สร้างซ้ำ. ก่อน cutover สำรองต้นฉบับและ sync การเปลี่ยนแปลงล่าสุด. หลังเจ้าของอนุมัติเท่านั้นจึงปรับ systemsportal/admin allowlist และ redirect CCTV ไป ISMS filter CCTV. เก็บ rollback; ห้ามลบระบบเดิมจนได้รับอนุมัติชัดเจน.
+
+## 13. วิธีทำงาน Codex
+อ่าน TASKS.md และตรวจสอบ repo ล่าสุด เริ่มจาก audit แล้วพัฒนาต่อเนื่องใน branch แยก ไม่ถามทุกขั้นย่อย ทำส่วนที่ไม่ติด blocker ต่อได้. บันทึก progress, tests, blockers, deployment, rollback. ทุกปุ่มต้องทำงานจริงหรือแจ้งเหตุผลเมื่อไม่พร้อม; mock ใช้เฉพาะ tests ไม่ใช้แทน production. ห้ามอ้างเสร็จหากไม่ได้ทดสอบ backend จริง. การสร้าง/Deploy Google resources หรือแก้ production ที่ต้องใช้สิทธิ์ให้ขอเจ้าของเฉพาะจุดจำเป็น. ไม่ merge/deploy production หรือ retire ระบบเดิมโดยพลการ.
