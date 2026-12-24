@@ -1,0 +1,28 @@
+--- a/maintenance/maintenance.html
++++ b/maintenance/maintenance.html
+@@ -479,6 +479,25 @@
+     fillCreateCategories();
+     updateKpis();
+     renderMaintenances();
++    const tags=new URLSearchParams(location.search).getAll('assetId');
++    if(tags.length && !window.ismsHandled){
++      window.ismsHandled=true;
++      const tag=tags[0];
++      SELECTED_ASSET=null;
++      try{
++        if(tags.length!==1 || !tag.trim() || tag.length>128) throw Error();
++        const data=await apiGet('hardware?search='+encodeURIComponent(tag)+'&limit=100');
++        if(!Array.isArray(data.rows) || Number(data.total)!==data.rows.length) throw Error();
++        const matches=data.rows.filter(x=>x.id && !x.deleted_at && x.asset_tag===tag);
++        if(matches.length!==1) throw Error();
++        openCreateModal();
++        window._createSearchRows=matches;
++        selectCreateSearchAsset(0);
++      }catch(e){
++        SELECTED_ASSET=null;
++        alert('ไม่พบรหัสทรัพย์สินที่ตรงกันเพียงรายการเดียว หรือไม่สามารถตรวจสอบได้');
++      }
++    }
+     document.getElementById('header-sub').textContent='ออนไลน์';
+   }catch(e){
+     MAINTS=[];
