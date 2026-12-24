@@ -1,0 +1,59 @@
+# ISMS — TASKS / Acceptance checklist
+24 ธันวาคม 2569 | อ่าน MASTER_SPEC.md ก่อนเริ่ม
+สถานะเริ่มต้น: ยังไม่เริ่ม implementation. เอกสารสองไฟล์เท่านั้น.
+ใช้ branch feature/isms จาก main ล่าสุด. อัปเดต checklist พร้อมหลักฐาน commit/test และ blocker; ไม่ติ๊กงานที่ยังไม่ได้ทดสอบจริง.
+
+## A. Audit และ staging
+- [ ] ตรวจ repo, cctv.html, Code.gs, admin.html, plan-auth.js, systemsportal.html และ viewers; ระบุ API/auth/role/allowlist จริง
+- [ ] ตรวจ schema CCTV/History, Drive files, plans, coordinates, วันที่ติดตั้งใน notes; ไม่แก้ต้นฉบับ
+- [ ] ตรวจ assetmgmt maintenance flow, asset key, auth และ deep link contract
+- [ ] วาง data model, API contract, permission matrix, migration/rollback และ config; ไม่เผย secrets/private files
+- [ ] สร้าง branch แยกและไฟล์ isms.html / backend แยก; เตรียม staging login integration โดยไม่เปลี่ยน production
+
+## B. Backend / database
+- [ ] Setup workbook เดียวและ Drive root พร้อมชีตตาม spec; setup ซ้ำไม่ทำลายข้อมูล
+- [ ] API CRUD อุปกรณ์, category/type, field definitions/values, plans, areas, relations, attachments, document links, history, settings
+- [ ] Server-side auth ทุก endpoint, role checks, validation, locking, stable IDs, soft delete, audit
+- [ ] ตรวจสิทธิ์ไฟล์/ขนาด/MIME และ upload/read จริง
+- [ ] จัดทำ deployment guide, Script Properties/config, backup/restore
+- [ ] ทดสอบ read/write persistence, invalid token, unauthorized admin, invalid IDs, concurrent updates, error handling
+
+## C. Frontend
+- [ ] Thai Noto Sans Thai, shrine theme/logo, responsive, version, loading/error/success
+- [ ] Dashboard ข้อมูลจริงและ clickable filters
+- [ ] Equipment list/search/filter, modal add/edit/delete, optional fields/position, group quantity
+- [ ] Admin เพิ่มหมวด/ประเภท/fields/choices/units ได้โดยไม่แก้ code; disable ไม่ทำข้อมูลเก่าหาย
+- [ ] ผังจริง normalized coordinates, layer/zone/status filters, zoom/pan/pinch, compact icons
+- [ ] Add/move pin confirm/cancel; reopen/reload persistence; register without pin
+- [ ] พื้นที่ clickable boundaries และรายการอุปกรณ์/เอกสาร
+- [ ] Many-to-many typed relations, cross-system, forward/reverse, cabinet→breaker→spotlight, highlight/navigation on demand
+- [ ] Quick status + issue/notes + history, CCTV สี/เลขเดิม
+- [ ] หลายรูป/เอกสารต่ออุปกรณ์, เปิดไฟล์ตามสิทธิ์, link แบบเดิมหลายรายการ
+
+## D. Asset integration
+- [ ] Optional assetId/assetName editable; ไม่มีรหัสไม่ส่งข้อมูลและปิดปุ่มพร้อมเหตุผล
+- [ ] มีรหัสส่งไป maintenance เดิมตาม contract จริง; preserve auth; ไม่ส่ง token ใน URL
+- [ ] Valid ID preselect ถูกตัว, invalid ID แจ้งเตือนไม่เลือกผิด, ไม่ auto-submit
+- [ ] ทดสอบ flow จริงใน staging; หากต้องแก้ assetmgmt ให้แยก branch/patch ขออนุมัติ
+- [ ] ISMS ใช้ได้แม้ asset integration ไม่พร้อม; ไม่มีระบบซ่อม/ทรัพย์สิน/ค่าใช้จ่ายซ้ำ
+
+## E. Migration
+- [ ] Copy CCTV ล่าสุดจากต้นฉบับแบบ read-only; ตรวจ 28 รายการเดิมและจำนวนปัจจุบัน
+- [ ] Preserve IDs, zone, status, model, resolution, date, notes, images, coordinates, angle, history
+- [ ] ตรวจพิกัดกับภาพจริง ไม่ใช้ composite ที่ไม่ผ่านตรวจ
+- [ ] ตรวจข้อมูล/ภาพรายตัว; migration ซ้ำไม่เกิด duplicate; รายงานข้อผิดพลาด/ข้อมูลไม่ทราบ
+- [ ] ทดสอบระบบเก่ายังทำงานได้โดยไม่เปลี่ยนข้อมูล
+
+## F. Acceptance / handoff
+- [ ] ทดสอบ browser desktop/mobile จริง: login, CRUD, refresh, search, filters, map, touch, area, relations, status, attachments, document links, asset handoff
+- [ ] ทดสอบ backend จริงทุกฟังก์ชันหลัก ไม่ใช้ mock เป็นหลักฐาน production
+- [ ] ตรวจไม่มีปุ่มหลอก ไม่มีข้อมูลสมมติใน production ไม่มี private data/secrets ใน repo
+- [ ] รายงานผลทดสอบพร้อมหลักฐานและข้อจำกัด แยก automated vs manual vs not tested
+- [ ] จัดทำคู่มือผู้ใช้/admin, deploy/config, backup/rollback และสิ่งที่เจ้าของต้องทำ
+- [ ] ขอเจ้าของตรวจรับก่อน merge/deploy production
+- [ ] หลังอนุมัติ backup และ reconcile CCTV ล่าสุด; ปรับ portal menu/login allowlist/redirect ตามแผน
+- [ ] ตรวจ production และ rollback readiness; ห้ามลบระบบเดิมก่อนอนุมัติแยก
+
+## Progress log
+- เริ่มต้น: เอกสารข้อกำหนดและ checklist เท่านั้น ยังไม่มีการพัฒนาหรือทดสอบ ISMS
+- Codex: บันทึกวันที่, งาน, commit, ผลทดสอบ, blocker, next action ที่นี่ทุกช่วง
