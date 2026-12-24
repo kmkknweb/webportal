@@ -57,3 +57,5 @@
 ## Progress log
 - เริ่มต้น: เอกสารข้อกำหนดและ checklist เท่านั้น ยังไม่มีการพัฒนาหรือทดสอบ ISMS
 - Codex: บันทึกวันที่, งาน, commit, ผลทดสอบ, blocker, next action ที่นี่ทุกช่วง
+
+- 2026-12-24 UTC • feature/isms จาก main 422e53b • audit source เท่านั้น ยังไม่ทดสอบ runtime. Code.gs เป็น certificate, CCTV ใช้ validate/getCameras/getHistory/listImages แยก พิกัด %; getSettings ยังไม่ยืนยัน identity/role, next ไม่รับ isms.html, maintenance ใช้ hardware.id ไม่มี query handler. ถัดไปสร้าง staging และทดสอบแยก.
