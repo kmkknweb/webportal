@@ -86,7 +86,7 @@ function validate(db,k,r,old){
   for(const d of [r.installed,r.found])if(d)check(validDate(d))
   if(r.angle!=null&&r.angle!=='')check(+r.angle>=0&&+r.angle<=360)
   if(r.area){const a=find(db,'Areas',r.area);check(!r.plan||a.plan===r.plan)}
-  if(r.plan){find(db,'Plans',r.plan);check(unit(r.x)&&unit(r.y))}
+  if(r.plan){check(!find(db,'Plans',r.plan).review,'REVIEW_ONLY');check(unit(r.x)&&unit(r.y))}
   else check(r.x==null&&r.y==null)
   check(!r.fields||typeof r.fields==='object'&&!Array.isArray(r.fields))
   const fields={...old?.fields}
@@ -101,7 +101,7 @@ function validate(db,k,r,old){
   r.fields=fields
  }
  if(k==='Areas'){
-  find(db,'Plans',r.plan)
+  check(!find(db,'Plans',r.plan).review,'REVIEW_ONLY')
   check(!old||old.plan===r.plan)
   check(Array.isArray(r.points)&&r.points.length>=3&&r.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(unit)))
  }
@@ -122,6 +122,7 @@ function mutate(db,q,user){
  check(Object.hasOwnProperty.call(schema,k))
  check(user.role==='admin'||(action==='status'&&k==='Equipment'&&user.role==='operator'),'DENIED')
  const old=id?find(db,k,id):null
+ check(!old?.review,'REVIEW_ONLY')
  check(old?old.rev===q.rev:action==='save','CONFLICT')
  const row={...old,id:old?.id||Utilities.getUuid()}
  if(action==='delete'){
@@ -203,6 +204,6 @@ function dispatch(q){
 function doPost(e){
  let response
  try{response={ok:true,result:dispatch(JSON.parse(e.postData.contents))}}
- catch(err){response={ok:false,error:/^(AUTH|DENIED|INVALID|BUSY|CONFLICT|REFERENCE|IN_USE|DUPLICATE|REQUIRED)$/.test(err.message)?err.message:'SERVICE'}}
+ catch(err){response={ok:false,error:/^(AUTH|DENIED|INVALID|REVIEW_ONLY|BUSY|CONFLICT|REFERENCE|IN_USE|DUPLICATE|REQUIRED)$/.test(err.message)?err.message:'SERVICE'}}
  return ContentService.createTextOutput(JSON.stringify(response)).setMimeType(ContentService.MimeType.JSON)
 }
