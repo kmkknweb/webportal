@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const sheets={},config={PORTAL:'https://script.google.com/macros/s/test/exec',IDENTITY:'subject',ROLES:'{"a":"admin","o":"operator"}'}
+const sheets={},config={PORTAL:'https://script.google.com/macros/s/test/exec',IDENTITY:'subject',ROLES:'{"a":"admin","o":"operator","v":"viewer"}'}
 const book={getSheetByName:k=>sheets[k],insertSheet:k=>{
  const rows=[]
  return sheets[k]={appendRow:r=>rows.push(r),getLastRow:()=>rows.length,getDataRange:()=>({getValues:()=>rows}),getRange:i=>({setValues:([v])=>rows[i-1]=v})}
@@ -14,7 +14,7 @@ const app=vm.createContext({console,
  SpreadsheetApp:{create:()=>({getId:()=>'book'}),openById:()=>book,flush(){}},
  DriveApp:{getFolderById:folder,createFolder:()=>folder('root'),getFileById:id=>files[id]},
  Utilities:{getUuid:()=>crypto.randomUUID(),base64Decode:s=>Buffer.from(s,'base64'),base64Encode:b=>b.toString('base64'),newBlob:(bytes,mime)=>({bytes,mime})},
- UrlFetchApp:{fetch:(_,o)=>({getContentText:()=>{const [subject]=JSON.parse(o.payload).args;return JSON.stringify({ok:['a','o','v'].includes(subject),result:{subject}})}})},
+ UrlFetchApp:{fetch:(_,o)=>({getContentText:()=>{const [subject]=JSON.parse(o.payload).args;return JSON.stringify({ok:['a','o','v','unlisted'].includes(subject),result:{subject}})}})},
  ContentService:{MimeType:{},createTextOutput:s=>({setMimeType:()=>s})}
 })
 vm.runInContext(fs.readFileSync('isms-apps-script/Server.gs','utf8'),app)
@@ -25,7 +25,7 @@ if(require.main===module){
  assert.equal(list().Categories.length,9)
  const q={token:'a',action:'save',table:'Equipment',data:{name:'test',type:'cat0t0',status:'ปกติ'}}
  const fail=(args,msg)=>assert.equal(call({...q,...args}).error,msg)
- fail({token:'bad'},'AUTH');fail({token:'v'},'DENIED');fail({id:'bad'},'REFERENCE')
+ fail({token:'bad'},'AUTH');fail({token:'unlisted',action:'list'},'DENIED');fail({token:'v'},'DENIED');fail({id:'bad'},'REFERENCE')
  config.busy=true;fail({},'BUSY');config.busy=false
  Object.assign(q,{id:call(q).result,rev:1})
  assert.ok(q.id)
@@ -56,4 +56,14 @@ if(require.main===module){
  assert.equal(db.Equipment[0].x,.55)
  assert.equal(db.Equipment[0].legacy,undefined)
  console.log('migration assertions passed')
+}
+
+if(require.main===module){
+ const header=Buffer.alloc(30)
+ header.write('RIFF');header.writeUInt32LE(22,4);header.write('WEBPVP8X',8)
+ assert.equal(app.detectedMime(header,'image/png'),'image/webp')
+ assert.throws(()=>app.verify('Plans','image/webp',Buffer.from('bad')))
+ header.writeUInt32LE(123,4)
+ assert.throws(()=>app.detectedMime(header,'image/jpeg'))
+ console.log('file signature assertions passed')
 }
