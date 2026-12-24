@@ -27,6 +27,16 @@ function importCCTV_(write){
    const plan=p.getProperty('VERIFIED_'+c.zone)
    if(!db.Plans.some(r=>!r.deleted&&r.id===plan))errors.push('plan')
    const legacy={camera:c,events:history.filter(h=>h.cameraId===id)}
+   if(old&&JSON.stringify(old.legacy)===JSON.stringify(legacy)&&!old.plan&&old.rev===1&&!old.deleted&&db.Attachments.some(a=>a.equipment===id&&a.imported&&!a.deleted)){
+    const result=errors.length?'awaiting verification':write?'placed':'ready to place'
+    if(!errors.length&&write){
+     const placed={...old,plan,x:c.x/100,y:c.y/100}
+     validate(db,'Equipment',placed,old)
+     persist(db,'Equipment',old,placed,'migration')
+    }
+    report.push({id,result,errors})
+    continue
+   }
    if(old&&(JSON.stringify(old.legacy)!==JSON.stringify(legacy)||db.Attachments.some(a=>a.equipment===id&&a.imported))){
     report.push({id,result:JSON.stringify(old.legacy)===JSON.stringify(legacy)?'already copied':'review difference',errors})
     continue
