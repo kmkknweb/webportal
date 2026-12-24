@@ -67,3 +67,23 @@ if(require.main===module){
  assert.throws(()=>app.detectedMime(header,'image/jpeg'))
  console.log('file signature assertions passed')
 }
+if(require.main===module){
+ const list=()=>call({token:'a',action:'list'}).result
+ const a=list().Attachments[0]
+ const q={action:'file',table:'Attachments',id:a.id,token:'v'}
+ const cell=sheets.Attachments.getDataRange().getValues()[1]
+ cell[1]=JSON.stringify({...JSON.parse(cell[1]),snapshot:true})
+ config.Snapshot='wrong'
+ assert.equal(call(q).ok,false)
+ config.Snapshot='Attachments'
+ assert.ok(call(q).result.startsWith('data:image/png'))
+ const row=sheets.Equipment.getDataRange().getValues().find(r=>r[0]==='CAM-01')
+ const unplaced=JSON.parse(row[1])
+ for(const k of ['plan','x','y'])delete unplaced[k]
+ row[1]=JSON.stringify(unplaced)
+ assert.equal(app.inspectCCTV().report[0].result,'ready to place')
+ assert.equal(app.copyCCTV().report[0].result,'placed')
+ assert.equal(app.copyCCTV().report[0].result,'already copied')
+ assert.equal(list().Attachments.length,1)
+ console.log('snapshot folder and placement checks passed')
+}
