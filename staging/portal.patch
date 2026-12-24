@@ -1,0 +1,5 @@
+--- a/admin.html
++++ b/admin.html
+@@ -10 +10 @@
+-async function start(){settings=await api('getSettings',token);const next=new URLSearchParams(location.search).get('next');if(['systemsportal.html','electricity.html','water.html','construcplan.html','cctv.html'].includes(next)){location.replace(next);return;}$('hours').value=settings.hours;categories();$('login').hidden=true;$('app').hidden=false;await news();await files()}
++async function start(){settings=await api('getSettings',token);const next=new URLSearchParams(location.search).get('next');if(['systemsportal.html','electricity.html','water.html','construcplan.html','cctv.html','isms.html'].includes(next)){location.replace(next);return;}$('hours').value=settings.hours;categories();$('login').hidden=true;$('app').hidden=false;await news();await files()}
