@@ -59,3 +59,4 @@
 - Codex: บันทึกวันที่, งาน, commit, ผลทดสอบ, blocker, next action ที่นี่ทุกช่วง
 
 - 2026-12-24 UTC • feature/isms จาก main 422e53b • audit source เท่านั้น ยังไม่ทดสอบ runtime. Code.gs เป็น certificate, CCTV ใช้ validate/getCameras/getHistory/listImages แยก พิกัด %; getSettings ยังไม่ยืนยัน identity/role, next ไม่รับ isms.html, maintenance ใช้ hardware.id ไม่มี query handler. ถัดไปสร้าง staging และทดสอบแยก.
+- 2026-12-24 UTC • ต่อจาก 109bf82 • อ่าน Cameras/History A1:Z500 ผ่าน Drive แบบ read-only พบ 28 IDs ไม่ซ้ำ 14/14 ใช้งานไม่ได้ 1, x/y 0–100 และ imageId ครบ, angle ว่างทั้งหมด, notes มีคำติดตั้งและตัวเลข 28, History 12 แถว. ค้นลูก Indoor/Outdoor/Plans ไม่พบไฟล์ ต้องตรวจสิทธิ์/ภาพและวันที่รายตัวก่อน import. ไม่มีการเขียนต้นฉบับ.
