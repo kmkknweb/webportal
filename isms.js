@@ -1,4 +1,5 @@
 // Configure in the private staging copy only.
+const maintenanceURL=''
 const endpoint=''
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),msg=$('#msg')
 const E='Equipment',R='EquipmentRelations',D='DocumentLinks',F='FieldDefinitions'
@@ -140,14 +141,20 @@ function details(r,area=false){
  if(area){
   for(const x of db[E].filter(x=>x.area===r.id||db[R].some(y=>y.source===x.id&&y.target===r.id)))btn(modal,x.name,()=>details(x))
  }else{
+  if(r.cameraResolution)node(modal,'div','ความละเอียด · '+r.cameraResolution)
   if(admin||db.role==='operator')btn(modal,'เปลี่ยนสถานะ',()=>edit(E,r,{},'status'))
   if(admin)btn(modal,'ปัก / ย้าย',()=>locate(r,true))
   if(r.plan)btn(modal,'ดูบนผัง',()=>locate(r))
   if(admin&&r.plan)btn(modal,'ถอนหมุด',()=>save(E,r,{plan:'',x:null,y:null}))
   for(const key of forms.Equipment.split(' ').concat(['found','issue','resolution']))if(r[key])node(modal,'div',title(key)+' · '+(['area','type'].includes(key)?name(r[key]):r[key]))
   for(const [id,v] of Object.entries(r.fields||{})){const f=get(F,id);node(modal,'div',f.name+' · '+v+' '+(f.unit||''))}
-  btn(modal,'แจ้งซ่อม',()=>{}).disabled=true
-  node(modal,'div',r.assetId?'รอเปิดใช้การเลือกรหัสในระบบทรัพย์สิน':'ยังไม่มีรหัสทรัพย์สิน')
+  const repair=btn(modal,'แจ้งซ่อม',()=>{
+   const url=new URL(maintenanceURL)
+   url.search='';url.hash='';url.searchParams.set('assetId',r.assetId)
+   window.open(url.href,'_blank','noopener,noreferrer')
+  })
+  repair.disabled=!r.assetId||!maintenanceURL.startsWith('https://')
+  if(repair.disabled)node(modal,'div',r.assetId?'รอเปิดใช้การเลือกรหัสในระบบทรัพย์สิน':'ยังไม่มีรหัสทรัพย์สิน')
   node(modal,'h3','ความสัมพันธ์')
   if(admin)btn(modal,'+ เชื่อมอุปกรณ์',()=>edit(R,{}, {source:r.id}))
   for(const reverse of [false,true]){
@@ -264,7 +271,7 @@ async function map(p){
    if(r.plan!==plan||layers.has(t.category))continue
    const camera=['cat0t0','cat0t1'].includes(r.type)
    const color=camera&&r.zone==='outdoor'&&r.status===states[0]?'#1760a7':['#187347','#c13136','#bd5500','#666','#77528c','#805637'][states.indexOf(r.status)]
-   pin(pins,r,camera?r.id:t.icon||get('Categories',t.category).icon||t.name.slice(0,3),color)
+   pin(pins,r,camera?(r.id.match(/\d+$/)?.[0]||r.id.slice(0,4)):t.icon||get('Categories',t.category).icon||t.name.slice(0,3),color)
   }
   if(draft)pin(pins,draft,'＋','#222')
  }
