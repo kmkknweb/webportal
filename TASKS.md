@@ -38,7 +38,7 @@
 - [ ] ISMS ใช้ได้แม้ asset integration ไม่พร้อม; ไม่มีระบบซ่อม/ทรัพย์สิน/ค่าใช้จ่ายซ้ำ
 
 ## E. Migration
-- [ ] Copy CCTV ล่าสุดจากต้นฉบับแบบ read-only; ตรวจ 28 รายการเดิมและจำนวนปัจจุบัน
+- [x] Copy CCTV ล่าสุดจากต้นฉบับแบบ read-only; ตรวจ 28 รายการเดิมและจำนวนปัจจุบัน
 - [ ] Preserve IDs, zone, status, model, resolution, date, notes, images, coordinates, angle, history
 - [ ] ตรวจพิกัดกับภาพจริง ไม่ใช้ composite ที่ไม่ผ่านตรวจ
 - [ ] ตรวจข้อมูล/ภาพรายตัว; migration ซ้ำไม่เกิด duplicate; รายงานข้อผิดพลาด/ข้อมูลไม่ทราบ
@@ -67,3 +67,7 @@
 - สถานะส่งต่อ • เปิดทดลองแบบจำลองในเครื่องได้ ยังไม่ผ่าน acceptance. รออนุญาต Google staging และสิทธิ์ Apps Script/deploy, ตรวจ identity จาก getSettings กับเจ้าของก่อนเปิดเขียน. ยังไม่ได้ทดสอบ login จริง, Sheets/Drive write, concurrency จริง, pinch มือถือจริง, ขอบเขตพื้นที่, admin fields ครบชนิด, viewer access, asset handoff จริง, backup/restore, legacy regression และตรวจรูปกับผัง. ยังไม่มีการย้ายข้อมูลจริงหรือ production. งานต่อไปตรวจสิทธิ์อ่านรายกลุ่ม, history การนำเข้าใน UI, ความครบถ้วนเมื่อเขียนล้มเหลว, ปรับ UI ตั้งค่าและทดสอบตาม A–F. ช่อง checklist ที่ยังไม่ผ่านทั้งข้อคงไว้.
 
 - 2026-12-24 UTC • หลัง 1e58746 เจ้าของอนุญาต staging เท่านั้น สร้าง Drive ส่วนตัว ISMS staging พร้อม Plans, Attachments, Snapshot และ ISMS staging DB. ตรวจ parent และ shared=false. เขียน/อ่านกลับผ่าน Sheets connector ตรงครบ 11 ชีต 9 หมวด 29 ประเภท 38 audit. สำเนา Cameras 28 และ History 12 ตรงกับต้นฉบับ A1:Z500. พบผังจริงจาก list_folder แล้ว กำลังตรวจไฟล์. ยังไม่ได้ deploy Apps Script.
+- 2026-12-24 UTC • f521b10 → 789f366 / 3092b68 / 6104266 / c4e380f / 78636f2 / 245eb3d • พบผังจาก list_folder ตรงสองชื่อใน viewer ข้อมูลจริง WebP 1536×1536 ทั้งคู่แม้นามสกุล PNG. ภาพกล้อง 28/28 เป็น WebP ตามลายเซ็นไฟล์. สำเนาส่วนตัวใน Snapshot ตรวจ parent, size, MIME และ shared=false. ยังไม่ได้ยืนยันภาพด้วยตาและตำแหน่งทีละจุด. ห้ามใช้ composite โดยเดา
+- 2026-12-24 UTC • 14f2668 / 50ca582 / 9bbee3a / 6ff52cf • เขียน Google Sheets staging ผ่าน connector หลังตรวจฐานว่าง อ่านกลับเทียบทุกแถวตรงทั้งหมด Equipment 28 (14/14 ชำรุด 1), Attachments 28, History 94 (38 setup + 56 migration). ประวัติเดิม 12 อยู่ใน legacy.events ตรงรหัสครบ วันที่ ISO จาก notes 28 รายการ angle ว่างคงเดิม. ยังไม่ปักหมุด พิกัดเดิมเก็บใน legacy.camera. ไฟล์แนบอ้างอิงสำเนา Snapshot. ไม่แก้ต้นฉบับ
+- ทดสอบ node tests/server.cjs ผ่านรวมปฏิเสธผู้ไม่มีรายชื่อ ตรวจ signature, ปฏิเสธ folder ผิด, วางหมุดหลังยืนยันและรันซ้ำไม่ซ้ำ (mock). node tests/asset.cjs และ Chromium 1280/390 ผ่านหลังปรับ WebP/สิทธิ์ ก่อนแก้ snapshot ล่าสุด. Bind.gs ผ่าน syntax เท่านั้น
+- Blocker เป็นช่องทางเรียก Apps Script ไม่ใช่การรออนุมัติ staging. ไม่มี API สร้าง/แก้/Deploy Apps Script ใน connector ที่ต่ออยู่และไม่มี clasp ที่เชื่อมบัญชี. ขั้นต่อไปใช้ standalone project ส่วนตัวใหม่ ใส่ Server.gs, Bind.gs, Import.gs แล้ว bindStaging() ก่อน setup() เสมอ เพื่อใช้ฐานเดิมและ Snapshot. ตรวจ PORTAL/IDENTITY/ROLES จาก getSettings ด้วยสิทธิ์จริง คง RESTRICTED=true ทดสอบสิทธิ์และไฟล์ก่อนเปิด staging. ต้องเทียบภาพและพิกัดก่อน VERIFIED_* และ copyCCTV(). ยังไม่ deploy, ไม่แก้ production.
