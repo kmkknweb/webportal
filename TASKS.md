@@ -76,3 +76,5 @@
 - 2026-12-24 UTC • ต่อจาก 998c8bf เจ้าของแจ้งว่า startISMS ผ่านใน Apps Script จริง ยังไม่ได้รับ log ยืนยันตัวเลข. ค้น getSettings extension:gs ใน webportal ไม่พบ implementation. admin.html ใช้ hours/folders ยังไม่ยืนยัน identity. รอตรวจส่วนคืนค่าจาก getSettings ของ Portal ก่อนกำหนด IDENTITY/ROLES คง RESTRICTED=true และยังไม่ deploy.
 
 - ตรวจจุดเชื่อม Login ต่อจาก 604e5ca • admin.html และ plan-auth.js ใช้ deployment เดียวกัน แยกจาก CCTV. พบฐานข้อมูลชื่อเกี่ยวข้องใน Drive ยังไม่ยืนยันชื่อโปรเจกต์หรือการผูกชีต ต้องเทียบ Manage deployments ก่อนตรวจ getSettings. ไม่แก้ระบบเดิม.
+
+- เจ้าของระบุบัญชี admin ใช้รหัสผ่านอย่างเดียว ตรวจ main/admin.html แล้ว login ส่ง args=[password] เก็บ portalToken ใน sessionStorage แล้วเรียก getSettings(token) ไม่พบชื่อผู้ใช้ใน POST ฝั่งหน้าเว็บ. คงหน้า login เดิม ไม่เพิ่ม username และไม่ขอรหัสผ่าน ไม่อนุมาน admin จาก token ทุกตัว. ยังไม่ได้ทดสอบ role บนเซิร์ฟเวอร์จริง.
