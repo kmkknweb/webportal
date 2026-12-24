@@ -1,10 +1,12 @@
 # ISMS staging · คัดลอกลง Apps Script
 
-ใช้บัญชีเจ้าของโฟลเดอร์ ISMS staging สร้างโปรเจกต์ Apps Script ใหม่ชื่อ ISMS Staging เปิด Code.gs ลบเฉพาะ myFunction ที่มากับโปรเจกต์ใหม่ แล้วกดปุ่มคัดลอกมุมขวาบนของกรอบโค้ดทั้ง 5 ส่วน วางต่อกันตามลำดับในไฟล์เดียว เว้นบรรทัดระหว่างส่วน ห้ามวางทับโค้ด CCTV หรือระบบเดิม
+ใช้บัญชีเจ้าของโฟลเดอร์ ISMS staging สร้างโปรเจกต์ Apps Script ใหม่ชื่อ ISMS Staging เปิด Code.gs ลบเฉพาะ myFunction ที่มากับโปรเจกต์ใหม่ แล้วกดปุ่มคัดลอกมุมขวาบนของกรอบโค้ดทั้ง 6 ส่วน วางต่อกันตามลำดับในไฟล์เดียว เว้นบรรทัดระหว่างส่วน ห้ามวางทับโค้ด CCTV หรือระบบเดิม
 
 เมื่อวางครบแล้วบันทึก เลือก **startISMS** แล้วกด Run ตรวจสิทธิ์ที่ Google ขอด้วยบัญชีเจ้าของ ฟังก์ชันนี้บันทึกการเชื่อมต่อใน Script Properties ของโปรเจกต์ใหม่และอ่านจำนวนจากฐานที่มีอยู่ ไม่เขียนลงชีต ไม่ต้องรัน setup หรือ copyCCTV และยังไม่ต้อง Deploy
 
 ดู Execution log ค่าที่คาดไว้ ณ วันเตรียมข้อมูลคือ อุปกรณ์ 28 ไฟล์แนบ 28 หมวด 9 ประเภท 29 หากพบ MISSING ให้ตรวจบัญชีและตำแหน่งโฟลเดอร์ ถ้าพบ AMBIGUOUS, SHARING, SCHEMA หรือ CONFLICT ให้หยุดส่งเฉพาะข้อความผิดพลาด ห้ามเปลี่ยนการแชร์เพื่อให้ผ่าน
+
+หากเคยติดตั้ง 5 ส่วนแล้ว สามารถเพิ่มเฉพาะส่วนที่ 6 เพื่อทดสอบแบบอ่านอย่างเดียวได้ ก่อน Deploy ต้องใช้ส่วนที่ 2 และ 3 รุ่นล่าสุดซึ่งป้องกันการบันทึกทับผังตรวจสอบ
 
 ## Part 1
 
@@ -106,7 +108,7 @@ function validate(db,k,r,old){
   for(const d of [r.installed,r.found])if(d)check(validDate(d))
   if(r.angle!=null&&r.angle!=='')check(+r.angle>=0&&+r.angle<=360)
   if(r.area){const a=find(db,'Areas',r.area);check(!r.plan||a.plan===r.plan)}
-  if(r.plan){find(db,'Plans',r.plan);check(unit(r.x)&&unit(r.y))}
+  if(r.plan){check(!find(db,'Plans',r.plan).review,'REVIEW_ONLY');check(unit(r.x)&&unit(r.y))}
   else check(r.x==null&&r.y==null)
   check(!r.fields||typeof r.fields==='object'&&!Array.isArray(r.fields))
   const fields={...old?.fields}
@@ -121,7 +123,7 @@ function validate(db,k,r,old){
   r.fields=fields
  }
  if(k==='Areas'){
-  find(db,'Plans',r.plan)
+  check(!find(db,'Plans',r.plan).review,'REVIEW_ONLY')
   check(!old||old.plan===r.plan)
   check(Array.isArray(r.points)&&r.points.length>=3&&r.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(unit)))
  }
@@ -142,6 +144,7 @@ function mutate(db,q,user){
  check(Object.hasOwnProperty.call(schema,k))
  check(user.role==='admin'||(action==='status'&&k==='Equipment'&&user.role==='operator'),'DENIED')
  const old=id?find(db,k,id):null
+ check(!old?.review,'REVIEW_ONLY')
  check(old?old.rev===q.rev:action==='save','CONFLICT')
  const row={...old,id:old?.id||Utilities.getUuid()}
  if(action==='delete'){
@@ -230,7 +233,7 @@ function dispatch(q){
 function doPost(e){
  let response
  try{response={ok:true,result:dispatch(JSON.parse(e.postData.contents))}}
- catch(err){response={ok:false,error:/^(AUTH|DENIED|INVALID|BUSY|CONFLICT|REFERENCE|IN_USE|DUPLICATE|REQUIRED)$/.test(err.message)?err.message:'SERVICE'}}
+ catch(err){response={ok:false,error:/^(AUTH|DENIED|INVALID|REVIEW_ONLY|BUSY|CONFLICT|REFERENCE|IN_USE|DUPLICATE|REQUIRED)$/.test(err.message)?err.message:'SERVICE'}}
  return ContentService.createTextOutput(JSON.stringify(response)).setMimeType(ContentService.MimeType.JSON)
 }
 ```
@@ -348,5 +351,52 @@ function importCCTV_(write){
   console.log(JSON.stringify(summary))
   return summary
  })
+}
+```
+
+## Part 6
+
+ตรวจภาพและพิกัดแบบอ่านอย่างเดียว เพิ่มในไฟล์ Check.gs ของ ISMS Staging ได้ถ้าเคยวางส่วนที่ 1–5 แล้ว เลือก checkISMSFiles แล้วกด Run ใช้กับชุดทดสอบปัจจุบัน 28 ภาพ 2 ผัง 28 จุด ไม่ส่งรหัสผ่านหรือ token และไม่แก้ข้อมูล
+
+```javascript
+// Run from the editor only. No writes, credentials or file identifiers in the log.
+function checkISMSFiles() {
+  const db = readDB()
+  const rows = k => db[k].filter(r => !r.deleted)
+  const ids = new Set(rows('Equipment').map(r => r.id))
+  const report = {photos:0, plans:0, points:0, failures:0}
+  const linked = new Set(), pins = new Set()
+  for (const k of ['Attachments','Plans']) {
+    for (const r of rows(k)) {
+      if (k === 'Attachments' ? !r.snapshot : !r.review) continue
+      try {
+        const parent = folder(k === 'Plans' ? 'Plans' : 'Snapshot')
+        const f = DriveApp.getFileById(r.file)
+        check(!f.isTrashed() && f.getParents().next().getId() === parent.getId())
+        check(f.getSize() > 0 && f.getSize() <= 4000000)
+        const b = f.getBlob().getBytes()
+        verify('Plans', detectedMime(b, f.getMimeType()), b)
+        if (k === 'Attachments') {
+          check(ids.has(r.equipment) && !linked.has(r.equipment))
+          linked.add(r.equipment)
+          report.photos++
+        } else {
+          const points = JSON.parse(r.review)
+          check(points.length === 14)
+          for (const [id,x,y] of points) {
+            const camera = find(db,'Equipment',id).legacy.camera
+            check(!pins.has(id) && r.id === 'review-' + camera.zone)
+            check(unit(x) && unit(y) && x === camera.x/100 && y === camera.y/100)
+            pins.add(id)
+          }
+          report.points += points.length
+          report.plans++
+        }
+      } catch (error) { report.failures++ }
+    }
+  }
+  console.log(JSON.stringify(report))
+  check(report.photos === 28 && report.plans === 2 && report.points === 28 &&
+    !report.failures && [...pins].every(id => linked.has(id)), 'CHECK_FAILED')
 }
 ```
