@@ -288,7 +288,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .topbar{height:76px;min-height:76px;padding:0 24px;box-sizing:border-box}.topbar .logo,.topbar .logo-ring,.topbar .logo img,.topbar .logo-ring img{width:64px;height:64px;object-fit:contain;background:transparent;border:0;box-shadow:none}.topbar .brand-title,.topbar .brand-name{font-size:18px!important;color:#791e2b;font-weight:600}.topbar .brand-sub{font-size:12px;color:#756e64}.hero-title,.hero h1,.hero h2{font-size:clamp(20px,2.4vw,28px)!important;font-weight:600}.panel-head{border-color:#e6ded2}@media(max-width:600px){.topbar{height:64px;min-height:64px;padding:0 14px;gap:8px}.topbar .logo,.topbar .logo-ring,.topbar .logo img,.topbar .logo-ring img{width:48px;height:48px}.topbar .brand-title,.topbar .brand-name{font-size:13px!important}.topbar .brand-sub{font-size:11px}}
 .hero-bar{background:#a7874d;height:3px}.panel-head{background:#faf8f4}.file-table thead th{background:#f1ede5;color:#39332c}.buttons button,.file-action a{background:#791e2b;color:#fff;border-radius:8px}
 </style>
-</head>
+<style>html.plan-locked body>*:not(#planGate){display:none!important}#planGate{box-sizing:border-box;max-width:420px;margin:8vh auto;padding:28px;background:#fff;border:1px solid #e6ded2;border-top:4px solid #a7874d;border-radius:12px;text-align:center;color:#791e2b;font-family:'Noto Sans Thai',sans-serif}#planGate form{display:grid;gap:12px;text-align:left}#planGate input,#planGate button,#planLogout{font:inherit;padding:12px;border-radius:8px;border:1px solid #e6ded2}#planGate button,#planLogout{background:#791e2b;color:white;cursor:pointer}#planLogout{display:block;margin:16px auto}#planGate a{color:#791e2b}</style><script src="plan-auth.js"></script></head>
 
 <body>
 
@@ -302,7 +302,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
       <div class="brand-sub">แบบแปลนพื้นที่และผังโครงสร้าง</div>
     </div>
   </div>
-  <a href="systems.html" class="back-btn">กลับหน้าระบบ</a>
+  <a href="systemsportal.html" class="back-btn">กลับหน้าระบบ</a>
 </header>
 
 <div class="wrap">
@@ -338,12 +338,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbzAD4RuGKahvFRpVHQsRUU1qWbiKRylx3kKwEPrLZY24TF9uKNjCCN52CsLl6OMR4-JEA/exec";
+
 
 function load(type){
   document.getElementById("status").innerHTML = "สถานะ: กำลังโหลดข้อมูล...";
-  fetch(API + "?system=Constructplan&type=" + encodeURIComponent(type))
-    .then(r => r.json())
+  window.planAdmin.files('Constructplan.'+type)
     .then(data => {
       if (!Array.isArray(data)) {
         document.getElementById("list").innerHTML = "";
