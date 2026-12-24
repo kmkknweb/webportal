@@ -8,7 +8,7 @@ const files={},folder=id=>({getId:()=>id,isTrashed:()=>false,getParents:()=>({ne
  const f=crypto.randomUUID()
  return files[f]={getId:()=>f,getParents:()=>({next:()=>folder(id)}),isTrashed:()=>false,getSize:()=>b.bytes.length,getMimeType:()=>b.mime,getBlob:()=>({getBytes:()=>b.bytes})}
 }})
-const app=vm.createContext({
+const app=vm.createContext({console,
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>config[k],setProperty:(k,v)=>config[k]=v})},
  LockService:{getScriptLock:()=>({tryLock:()=>!config.busy,releaseLock(){}})},
  SpreadsheetApp:{create:()=>({getId:()=>'book'}),openById:()=>book,flush(){}},
@@ -40,3 +40,20 @@ if(require.main===module){
  console.log('server assertions passed')
 }
 module.exports=call
+if(require.main===module){
+ vm.runInContext(fs.readFileSync('isms-apps-script/Import.gs','utf8'),app)
+ const upload={body:'iVBORw0KGgo=',mime:'image/png'}
+ config.VERIFIED_indoor=call({token:'a',action:'save',table:'Plans',data:{name:'test'},upload}).result
+ config.IMAGE_indoor='Plans';config.CCTV_SOURCE='source'
+ const camera=['CAM-01','test','indoor','','','','ใช้งานได้','55','25','',Object.keys(files)[0],'ติดตั้ง: 2024-02-29','','FALSE']
+ const source={Cameras:['id name zone location model resolution status x y angle imageId notes updatedAt deleted'.split(' '),camera],History:['timestamp action cameraId before after'.split(' ')]}
+ app.SpreadsheetApp.openById=id=>id==='source'?{getSheetByName:k=>({getDataRange:()=>({getDisplayValues:()=>source[k]})})}:book
+ assert.equal(app.inspectCCTV().report[0].result,'ready')
+ assert.equal(app.copyCCTV().report[0].result,'copied')
+ assert.equal(app.copyCCTV().report[0].result,'already copied')
+ const db=call({token:'v',action:'list'}).result
+ assert.equal(db.Attachments.length,1)
+ assert.equal(db.Equipment[0].x,.55)
+ assert.equal(db.Equipment[0].legacy,undefined)
+ console.log('migration assertions passed')
+}
