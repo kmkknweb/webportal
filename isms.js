@@ -1,6 +1,6 @@
 // Configure in the private staging copy only.
 const maintenanceURL=''
-const endpoint=''
+const endpoint='https://script.google.com/macros/s/AKfycbz4KwNdce7DCXfdBx_fFi6WCmmLUZ8WmQp-KvCcZZP38RSs9vOOJRHQpqSffD03Gijp/exec'
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),msg=$('#msg')
 const E='Equipment',R='EquipmentRelations',D='DocumentLinks',F='FieldDefinitions'
 const states=['ปกติ','ชำรุด','รอแก้ไข','อยู่ระหว่างซ่อม','ไม่ใช้งาน','ยังไม่ตรวจสอบ']
