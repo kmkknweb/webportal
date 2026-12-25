@@ -19,8 +19,8 @@ svg{width:100%;height:100%;position:absolute;inset:0}polygon{fill:#b9882138;stro
 pre{white-space:pre-wrap;overflow-wrap:anywhere}#msg{color:#882037}body.busy{pointer-events:none;opacity:.7}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:white;border:1px solid #e6dbca;border-radius:14px}.toolbar select{flex:1;min-width:140px}.legend{font-size:13px;color:#66554a}.legend:empty{display:none}.device{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.device small{color:#806b56}.device button:first-child{flex:1;text-align:left}#map{background:white;border:1px solid #e6dbca;border-radius:12px}nav{display:flex;flex-wrap:wrap;gap:4px}
 body.busy{opacity:1;pointer-events:auto}#loadingPopup{width:min(340px,90vw);border:0;padding:28px;text-align:center;border-radius:20px;box-shadow:0 12px 50px #0003;color:#71182a}#loadingPopup::backdrop{background:#24151966}#loadingPopup p{margin:8px 0;color:#6d625d;font-size:14px}.loadingSpinner{width:42px;height:42px;border:4px solid #eaded0;border-top-color:#791e2b;border-radius:50%;margin:0 auto 18px;animation:loadingSpin .85s linear infinite}@keyframes loadingSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loadingSpinner{animation-duration:2s}}
-.pin.camera-pin{width:30px;height:29px;padding:0;border:0;background:transparent!important;box-shadow:none;overflow:visible}.pin.camera-pin svg{display:block;width:30px;height:29px;filter:drop-shadow(0 1px 1px #fff)}.symbol-preview{font-size:26px;text-align:center;padding:8px;color:#791e2b}</style>
-<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V2.7</small></div></header>
+.pin.camera-pin{width:30px;height:29px;padding:0;border:0;background:transparent!important;box-shadow:none;overflow:visible}.pin.camera-pin svg{display:block;width:30px;height:29px;filter:drop-shadow(0 1px 1px #fff)}.symbol-preview{font-size:26px;text-align:center;padding:8px;color:#791e2b}.camera-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}.camera-gallery img{width:100%;height:auto;display:block;cursor:zoom-in;border-radius:8px}.photo-view{width:min(96vw,1100px);max-height:94vh;overflow:auto}.photo-view img{display:block;max-width:100%;max-height:80vh;margin:auto;object-fit:contain}</style>
+<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V2.8</small></div></header>
 <div style="width:min(1150px,94%);margin:12px auto 0"><a href="systemsportal.html">‹ กลับหน้ารวมระบบ</a></div><nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog><dialog id="loadingPopup" aria-labelledby="loadingTitle" aria-describedby="loadingNote"><div class="loadingSpinner" aria-hidden="true"></div><b id="loadingTitle">กำลังดำเนินการ…</b><p id="loadingNote" role="status">กรุณารอสักครู่ ระบบกำลังประมวลผล</p></dialog>
 <script>
 // Configure in the private staging copy only.
@@ -183,7 +183,7 @@ function docs(p,id){
  }
  if(admin)btn(p,'+ เชื่อมแบบ',()=>edit(D,{}, {source:id}))
 }
-function details(r,area=false){
+async function details(r,area=false){
  dialog(r.name)
  const k=area?'Areas':E
  node(modal,'small',r.id).style.color='#555'
@@ -218,6 +218,23 @@ function details(r,area=false){
     if(!depth)manage(a,R,rel)
     if(!seen.has(dest)){seen.add(dest);queue.push([dest,depth+1])}
    }
+  }
+  const camera=['cat0t0','cat0t1'].includes(r.type)
+  if(camera){
+   node(modal,'h3','ภาพมุมมองกล้องที่บันทึกไว้')
+   const gallery=node(modal,'div',null,'camera-gallery')
+   const photos=db.Attachments.filter(x=>x.equipment===r.id)
+   if(!photos.length)node(gallery,'p','ยังไม่มีภาพที่บันทึกไว้')
+   await Promise.all(photos.map(async f=>{
+    const item=node(gallery,'article');node(item,'p',f.name)
+    try{
+     const src=await api('file',{table:'Attachments',id:f.id})
+     if(!src.startsWith('data:image/')){node(item,'p','เอกสารแนบ — เปิดจากรายการไฟล์ด้านล่าง');return}
+     const img=node(item,'img');img.src=src;img.alt=f.name;img.tabIndex=0
+     const expand=()=>{const d=node(document.body,'dialog',null,'photo-view');const close=node(d,'button','ปิด ×');close.onclick=()=>d.close();const full=node(d,'img');full.src=src;full.alt=f.name;d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()}
+     img.onclick=expand;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();expand()}}
+    }catch(e){node(item,'p','ไม่สามารถโหลดภาพ: '+e.message)}
+   }))
   }
   node(modal,'h3','ไฟล์แนบ')
   for(const f of db.Attachments.filter(x=>x.equipment===r.id)){
@@ -343,7 +360,7 @@ async function map(p){
  function pin(parent,r,t,color,position=r,camera=false){
   const b=btn(parent,t,()=>details(r),'pin');b.style.left=x+position.x*w*scale+'px';b.style.top=y+position.y*h*scale+'px';b.style.background=color
   if(camera){b.classList.add('camera-pin');b.style.background='transparent';b.style.color=color;b.innerHTML='<svg viewBox="0 0 26 25" aria-hidden="true"><path d="M5 9L2 14H8L11 10" fill="currentColor" stroke="white" stroke-width=".7"/><rect x="2" y="2" width="18" height="11" rx="2" fill="currentColor" stroke="white" stroke-width="1"/><path d="M20 4L25 2V13L20 11Z" fill="currentColor" stroke="white" stroke-width="1"/><rect x="4" y="13" width="18" height="11" rx="3" fill="currentColor" stroke="white" stroke-width=".7"/><text x="13" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="white"></text></svg>';b.querySelector('text').textContent=t;b.setAttribute('aria-label',r.name||r.id)}
-  b.title=r.name||'';if(placing)b.style.pointerEvents='none'
+  b.style.transform='translate(-50%,-50%) scale('+Math.max(.22,Math.min(3,scale*.65))+')';b.title=r.name||'';if(placing)b.style.pointerEvents='none'
   if(r.id===focusId)b.style.outline='4px solid gold'
   return b
  }
