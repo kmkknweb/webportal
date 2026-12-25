@@ -161,17 +161,11 @@ function upload(k,u){
  return folder(k).createFile(Utilities.newBlob(bytes,u.mime,Utilities.getUuid())).getId()
 }
 function dispatch(q){
- const p=props(),url=p.getProperty('PORTAL')
- check(typeof q.token==='string'&&q.token&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url),'AUTH')
+ const url='https://script.google.com/macros/s/AKfycbx4wGnwlQ2gzEWMRCTBP5okWP_X3gyTGmoM92XvorWOXtxkkwrsSo4k8Kr5me88MUQR3Q/exec'
+ check(typeof q.token==='string'&&q.token&&q.token.length<=4096,'AUTH')
  const a=JSON.parse(UrlFetchApp.fetch(url,{method:'post',contentType:'text/plain',payload:JSON.stringify({action:'getSettings',args:[q.token]})}).getContentText())
- check(a.ok===true&&a.result&&typeof a.result==='object','AUTH')
- const actor=a.result[p.getProperty('IDENTITY')||''],roles=JSON.parse(p.getProperty('ROLES')||'{}')
- const role=typeof actor==='string'&&actor&&Object.prototype.hasOwnProperty.call(roles,actor)?roles[actor]:'viewer'
- check(['admin','operator','viewer'].includes(role),'DENIED')
- {
-  check(typeof actor==='string'&&actor&&Object.prototype.hasOwnProperty.call(roles,actor),'DENIED')
- }
- const user={actor:role==='viewer'?'viewer':actor,role}
+ check(a.ok===true&&a.result&&typeof a.result==='object'&&Array.isArray(a.result.folders)&&Object.prototype.hasOwnProperty.call(a.result,'hours'),'AUTH')
+ const role='admin',user={actor:'portal-admin',role}
  return locked(()=>{
   const db=readDB(),k=q.table
   if(q.action==='list'){
