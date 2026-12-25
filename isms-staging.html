@@ -18,7 +18,7 @@ svg{width:100%;height:100%;position:absolute;inset:0}polygon{fill:#b9882138;stro
 .pin{position:absolute;transform:translate(-50%,-50%);color:white;border:2px solid white;padding:3px 6px;margin:0;white-space:nowrap;box-shadow:0 1px 6px #0005}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}#msg{color:#882037}body.busy{pointer-events:none;opacity:.7}
 </style>
-<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · STAGING 2.0</small></div></header>
+<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · STAGING 2.1</small></div></header>
 <nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog>
 <script>
 // Configure in the private staging copy only.
@@ -35,7 +35,7 @@ const forms={
  EquipmentRelations:'source kind target',Attachments:'equipment name',DocumentLinks:'name source viewer',Settings:'name value'}
 const labels='name ชื่อ type ประเภท brand ยี่ห้อ model รุ่น quantity จำนวน unit หน่วย location ตำแหน่ง building อาคาร zone เขต area พื้นที่ installed วันที่ติดตั้ง status สถานะ notes หมายเหตุ assetId รหัสทรัพย์สิน assetName ชื่อทะเบียน angle มุม found วันที่พบ issue อาการ resolution การแก้ไข icon สัญลักษณ์ disabled ปิดใช้ category หมวด kind ชนิด choices ตัวเลือก(คั่นด้วย|) order ลำดับ required บังคับ plan ผัง points จุดขอบเขต source ต้นทาง target ปลายทาง equipment อุปกรณ์ viewer แบบ value ค่า'.split(' ')
 const title=k=>labels[labels.indexOf(k)+1]||k
-let db,admin,page=0,filter={},plan='',focusId='',placing='',busy=false
+let db,admin,page=1,filter={},plan='',focusId='',placing='',busy=false
 function node(parent,tag,text,cls){
  const el=document.createElement(tag)
  if(text!=null)el.textContent=text
@@ -84,7 +84,7 @@ async function save(k,r,data,action='save',upload){
 function edit(k,r={},preset={},mode=k){
  dialog((r.id?'แก้ไข ':'เพิ่ม ')+mode)
  const form=node(modal,'form'),grid=node(form,'div',null,'grid'),inputs={},custom={}
- const choices={type:options('Types').filter(([id])=>id===r.type||!get('Types',id).disabled&&!get('Categories',get('Types',id).category).disabled),
+ const choices={type:options('Types').filter(([id])=>id===r.type||(!preset.category||get('Types',id).category===preset.category)&&!get('Types',id).disabled&&!get('Categories',get('Types',id).category).disabled),
  category:options('Categories'),plan:options('Plans'),area:options('Areas'),zone:[['indoor','ภายใน'],['outdoor','ภายนอก']],status:states,
  kind:k===F?['text','number','date','select','boolean']:['controls','power','water','connects','part-of','serves'],
  source:k===D?[...options(E),...options('Areas')]:options(E),target:options(E),equipment:options(E),
@@ -205,7 +205,7 @@ function details(r,area=false){
  }
  docs(modal,r.id)
 }
-function locate(r,move=false){modal.close();plan=r.plan||plan;focusId=r.id;placing=move?r.id:'';page=1;filter={};return render()}
+function locate(r,move=false){modal.close();plan=r.plan||plan;focusId=r.id;placing=move?r.id:'';page=1;filter={category:get('Types',r.type).category};return render()}
 function history(p){
  for(const h of db.History.slice().reverse()){
   const a=node(p,'details');node(a,'summary',h.time+' · '+h.actor+' · '+h.table+' · '+(h.row.name||h.row.kind))
@@ -233,24 +233,31 @@ async function render(){
   }
  }else if(page===1||page===2){
   const q=node(main,'input');q.placeholder='ค้นหาอุปกรณ์';q.value=filter.q||''
-  const s=select(main,states,filter.status,'ทุกสถานะ'),c=select(main,options('Categories'),filter.category,'ทุกหมวด'),z=select(main,[['indoor','ภายใน'],['outdoor','ภายนอก']],filter.zone,'ทุกเขต')
+  node(main,'h3','เลือกระบบที่ต้องการจัดการ')
+  const c=select(main,options('Categories'),filter.category,'— เลือกระบบ —')
+  const t=select(main,[],filter.type,'ทุกประเภทอุปกรณ์')
+  const s=select(main,states,filter.status,'ทุกสถานะ'),z=select(main,[['indoor','ภายใน'],['outdoor','ภายนอก']],filter.zone,'ทุกเขต')
+  function types(){const old=t.value||filter.type;t.replaceChildren(new Option('ทุกประเภทอุปกรณ์',''));for(const [id,n] of options('Types').filter(([id])=>get('Types',id).category===c.value))t.add(new Option(n,id));t.value=old||'';if(t.selectedIndex<0)t.selectedIndex=0}
+  types()
   btn(main,'ล้างตัวกรอง',()=>go(page))
-  if(admin)btn(main,'+ อุปกรณ์',()=>edit(E))
+  const add=admin?btn(main,'+ เพิ่มอุปกรณ์ในระบบที่เลือก',()=>edit(E,{}, {category:c.value,type:t.value})):null
   const count=node(main,'p'),box=node(main,'div')
   const paint=page===1?await map(box):list=>{box.replaceChildren();for(const r of list)btn(node(box,'article'),r.name+' · '+name(r.type)+' · '+r.status+' · '+(r.location||''),()=>details(r))}
   function update(){
    Object.assign(filter,{q:q.value,status:s.value,category:c.value,zone:z.value})
-   const list=rows.filter(r=>(!filter.issue||states.slice(1,4).includes(r.status))&&(!s.value||s.value===r.status)&&(!z.value||z.value===r.zone)&&(!c.value||cat(r)===c.value)&&JSON.stringify(Object.values(r)).toLowerCase().includes(q.value.toLowerCase()))
-   count.textContent=list.length+' รายการ'+(filter.issue?' · ต้องติดตาม':'');paint(list)
+   if(add)add.disabled=!c.value;filter.type=t.value
+   const list=rows.filter(r=>!!c.value&&(!t.value||r.type===t.value)&&(!filter.issue||states.slice(1,4).includes(r.status))&&(!s.value||s.value===r.status)&&(!z.value||z.value===r.zone)&&(!c.value||cat(r)===c.value)&&JSON.stringify(Object.values(r)).toLowerCase().includes(q.value.toLowerCase()))
+   count.textContent=(!c.value?'กรุณาเลือกระบบก่อน':list.length+' รายการ')+(filter.issue?' · ต้องติดตาม':'');paint(list)
   }
-  q.oninput=s.onchange=c.onchange=z.onchange=update;update()
+  q.oninput=s.onchange=t.onchange=z.onchange=update;c.onchange=()=>{filter.type='';t.value='';types();update()};update()
  }
 }
 async function map(p){
- const available=db.Plans.filter(r=>!placing||!r.review)
- if(placing&&!available.length){
-  node(p,'p','ผังตรวจสอบใช้ปักหมุดไม่ได้ กรุณาเพิ่มผังที่ตรวจแล้วในตั้งค่า')
-  btn(p,'ยกเลิก',()=>go(2))
+ const available=db.Plans.filter(r=>!r.review)
+ if(!available.length){
+  node(p,'p','ยังไม่มีผังพื้นฐานที่สะอาด กรุณาเพิ่มภาพผังที่ไม่มีเลขกล้องในตั้งค่า → ผัง')
+  btn(p,'เพิ่มผังพื้นฐาน',()=>edit('Plans'))
+  if(placing)btn(p,'ยกเลิก',()=>go(2))
   return ()=>{}
  }
  if(!db.Plans.length){node(p,'p','ยังไม่มีผัง กรุณาเพิ่มภาพในตั้งค่า');return ()=>{}}
@@ -281,7 +288,7 @@ async function map(p){
   btn(p,'ยกเลิก',()=>go(2))
  }
  node(p,'p','เขียว ปกติ · น้ำเงิน กล้องภายนอก · แดง ชำรุด · ส้ม รอแก้ไข · เทา ซ่อม · ม่วง ไม่ใช้งาน · น้ำตาล ยังไม่ตรวจสอบ')
- const layers=new Set(),checks=node(p,'div')
+ const layers=new Set()
  const box=node(p,'div');box.id='map'
  const plane=node(box,'div');plane.id='plane'
  const img=node(plane,'img')
@@ -316,9 +323,6 @@ async function map(p){
    pin(pins,r,camera?(r.id.match(/\d+$/)?.[0]||r.id.slice(0,4)):t.icon||get('Categories',t.category).icon||t.name.slice(0,3),color,pos)
   }
   if(draft)pin(pins,draft,'＋','#222')
- }
- for(const cat of db.Categories){
-  const b=btn(checks,cat.name,()=>{if(layers.has(cat.id))layers.delete(cat.id);else layers.add(cat.id);b.classList.toggle('active');draw()},'active')
  }
  const points=new Map()
  let moved=false
