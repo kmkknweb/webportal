@@ -50,6 +50,7 @@ async function refresh(){
  const nav=$('nav');nav.replaceChildren()
  views.forEach((v,i)=>{if(i<5||admin)btn(nav,v,()=>go(i))})
  btn(nav,'โหลดใหม่',refresh)
+ btn(nav,'ออกจากระบบ',async()=>{const token=sessionStorage.getItem('portalToken');sessionStorage.removeItem('portalToken');loginGate();await portalApi('logout',token)})
  await render()
 }
 function go(i,f={}){modal.close();filter=f;page=i;focusId=placing='';return render()}
@@ -322,4 +323,24 @@ async function map(p){
  }
  return rows=>{list=rows;draw()}
 }
-run(refresh)
+const portalEndpoint='https://script.google.com/macros/s/AKfycbx4wGnwlQ2gzEWMRCTBP5okWP_X3gyTGmoM92XvorWOXtxkkwrsSo4k8Kr5me88MUQR3Q/exec'
+async function portalApi(action,...args){
+ const res=await fetch(portalEndpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,args})})
+ const j=await res.json();if(j.ok!==true)throw Error('ตรวจสอบสิทธิ์ไม่สำเร็จ');return j.result
+}
+function loginGate(){
+ db=null;admin=false;main.replaceChildren();$('nav').replaceChildren()
+ const panel=node(main,'article');node(panel,'h2','เข้าสู่ระบบ ISMS');node(panel,'p','ใช้รหัสผ่าน Admin ส่วนกลาง')
+ const form=node(panel,'form'),label=node(form,'label','รหัสผ่านกลาง'),input=node(label,'input')
+ input.type='password';input.required=true;input.autocomplete='current-password'
+ node(form,'button','เข้าสู่ระบบ').type='submit'
+ form.onsubmit=e=>{e.preventDefault();run(async()=>{
+  try{const result=await portalApi('login',input.value);if(typeof result?.token!=='string'||!result.token)throw Error('ไม่พบ Token');sessionStorage.setItem('portalToken',result.token);await refresh()}
+  catch(err){sessionStorage.removeItem('portalToken');loginGate();throw err}finally{input.value=''}
+ })}
+}
+async function boot(){
+ if(!sessionStorage.getItem('portalToken')){loginGate();return}
+ try{await refresh()}catch(e){sessionStorage.removeItem('portalToken');loginGate();throw e}
+}
+run(boot)
