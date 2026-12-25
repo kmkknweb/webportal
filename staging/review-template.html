@@ -1,0 +1,67 @@
+<!doctype html><html lang="th"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>ISMS · ตรวจตำแหน่ง CCTV</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f7f3ec;color:#39222a}
+header{background:#731c30;color:white;padding:15px 3%;border-bottom:4px solid #d8b362}small{color:#fae0a7}
+main{margin:12px auto;width:96%;max-width:1550px}button{border:1px solid #dbc9af;border-radius:9px;margin:3px;background:white;color:#702238;padding:9px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#731c30;color:white}#viewport{overflow:auto;height:65vh;min-height:310px;border:1px solid #d5c6b4;background:#e3ded5;border-radius:14px}
+#plan{position:relative;margin:auto}img{width:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);margin:0;padding:0;min-width:26px;height:26px;border-radius:22px;font-size:13px;font-weight:bold;color:white;border:2px solid white;box-shadow:0 1px 5px #29131f66}
+.pin[aria-pressed=true]{outline:4px solid #ffb71b;z-index:1}#info{display:block;padding:9px;background:white;margin:8px 0;border-radius:8px}
+#list{display:flex;flex-wrap:wrap}#list button{font-size:14px}p{margin:6px 0;font-size:14px}
+</style>
+<header><b>ISMS · ตรวจตำแหน่งกล้อง</b><br><small>STAGING · ข้อมูลส่วนตัว · ดูแบบออฟไลน์</small></header>
+<main><nav></nav><button id="toggle">ซ่อนหมุด</button><button id="minus">−</button><button id="plus">+</button><button id="fit">พอดีจอ</button>
+<p>เขียว ภายใน · น้ำเงิน ภายนอก · แดง ชำรุด · วงทอง จุดที่เลือก</p>
+<output id="info" aria-live="polite"></output>
+<div id="viewport"><div id="plan"><img alt="ผังต้นฉบับ"><div id="pins"></div></div></div>
+<p>เลือกเลขกล้องเพื่อขยายจุด แล้วซ่อนหมุดเพื่อเทียบกับภาพเดิม การเลือกไม่มีผลต่อทะเบียน</p>
+<div id="list"></div></main>
+<script>
+const sets=__PRIVATE_DATA__
+const el=id=>document.getElementById(id),view=el('viewport'),plane=el('plan'),img=document.querySelector('img')
+let index=0,scale=1,current=null
+function button(parent,label,action){
+ const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);return b
+}
+function center(){
+ const x=current?current.x:.5,y=current?current.y:.5
+ view.scrollTo(plane.offsetLeft-view.offsetLeft+x*plane.offsetWidth-view.clientWidth/2,plane.offsetTop-view.offsetTop+y*plane.offsetHeight-view.clientHeight/2)
+}
+function zoom(n){
+ scale=Math.min(8,Math.max(1,n))
+ plane.style.width=Math.min(view.clientWidth,view.clientHeight)*scale+'px'
+ requestAnimationFrame(center)
+}
+function select(p){
+ current=p
+ for(const b of document.querySelectorAll('[data-camera]'))b.setAttribute('aria-pressed',String(b.dataset.camera===p.id))
+ el('info').textContent=p.id+' · '+p.status+' · X '+(p.x*100).toFixed(2)+'% · Y '+(p.y*100).toFixed(2)+'% · ยังไม่ยืนยัน'
+ zoom(Math.max(scale,3))
+}
+function show(i){
+ index=i;current=null
+ const data=sets[i]
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ el('pins').replaceChildren();el('list').replaceChildren()
+ el('pins').hidden=false;el('toggle').textContent='ซ่อนหมุด'
+ el('info').textContent=data.points.length+' จุด · พิกัดจากต้นฉบับ รอตรวจสอบ'
+ img.onload=()=>zoom(1);img.src='data:image/webp;base64,'+data.img
+ for(const p of data.points){
+  const pin=button(el('pins'),p.id.match(/\d+$/)?.[0]||p.id,()=>select(p))
+  pin.className='pin';pin.title=p.id;pin.dataset.camera=p.id
+  pin.style.left=p.x*100+'%';pin.style.top=p.y*100+'%'
+  pin.style.background=p.status==='ชำรุด'?'#b51f33':data.zone==='indoor'?'#136743':'#145baa'
+  button(el('list'),p.id,()=>select(p)).dataset.camera=p.id
+ }
+}
+sets.forEach((d,i)=>button(document.querySelector('nav'),d.name,()=>show(i)))
+el('toggle').onclick=()=>{const p=el('pins');p.hidden=!p.hidden;el('toggle').textContent=p.hidden?'แสดงหมุด':'ซ่อนหมุด'}
+el('plus').onclick=()=>zoom(scale*1.5)
+el('minus').onclick=()=>zoom(scale/1.5)
+el('fit').onclick=()=>zoom(1)
+window.onresize=()=>zoom(scale)
+show(0)
+</script></html>
