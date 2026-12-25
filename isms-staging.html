@@ -17,8 +17,9 @@ label{display:block;margin:6px}label>*{display:block;width:100%}h2,h3{color:#711
 svg{width:100%;height:100%;position:absolute;inset:0}polygon{fill:#b9882138;stroke:#996718;cursor:pointer}
 .pin{position:absolute;transform:translate(-50%,-50%);color:white;border:2px solid white;padding:3px 6px;margin:0;white-space:nowrap;box-shadow:0 1px 6px #0005}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}#msg{color:#882037}body.busy{pointer-events:none;opacity:.7}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:white;border:1px solid #e6dbca;border-radius:14px}.toolbar select{flex:1;min-width:140px}.legend{font-size:13px;color:#66554a}.legend:empty{display:none}.device{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.device small{color:#806b56}.device button:first-child{flex:1;text-align:left}#map{background:white;border:1px solid #e6dbca;border-radius:12px}nav{display:flex;flex-wrap:wrap;gap:4px}
 </style>
-<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · STAGING 2.1</small></div></header>
+<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · STAGING 2.3</small></div></header>
 <nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog>
 <script>
 // Configure in the private staging copy only.
@@ -27,7 +28,7 @@ const endpoint='https://script.google.com/macros/s/AKfycbz4KwNdce7DCXfdBx_fFi6WC
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),msg=$('#msg')
 const E='Equipment',R='EquipmentRelations',D='DocumentLinks',F='FieldDefinitions'
 const states=['ปกติ','ชำรุด','รอแก้ไข','อยู่ระหว่างซ่อม','ไม่ใช้งาน','ยังไม่ตรวจสอบ']
-const views=['ภาพรวม','ผัง','รายการ','เอกสาร','ประวัติ','ตั้งค่า']
+const views=['ภาพรวม','ผังระบบ','ทะเบียนอุปกรณ์','เอกสาร','ประวัติ','ตั้งค่า']
 const forms={
  Equipment:'name type brand model quantity unit location building zone area installed status notes assetId assetName angle',
  status:'status found issue resolution',Categories:'name icon disabled',Types:'name category icon disabled',
@@ -234,19 +235,22 @@ async function render(){
  }else if(page===1||page===2){
   const q=node(main,'input');q.placeholder='ค้นหาอุปกรณ์';q.value=filter.q||''
   node(main,'h3','เลือกระบบที่ต้องการจัดการ')
-  const c=select(main,options('Categories'),filter.category,'— เลือกระบบ —')
-  const t=select(main,[],filter.type,'ทุกประเภทอุปกรณ์')
-  const s=select(main,states,filter.status,'ทุกสถานะ'),z=select(main,[['indoor','ภายใน'],['outdoor','ภายนอก']],filter.zone,'ทุกเขต')
+  const toolbar=node(main,'div',null,'toolbar')
+  const c=select(toolbar,options('Categories'),filter.category,'— เลือกระบบ —')
+  const t=select(toolbar,[],filter.type,'ทุกประเภทอุปกรณ์')
+  const s=select(toolbar,states,filter.status,'ทุกสถานะ'),z=select(toolbar,[['indoor','ภายใน'],['outdoor','ภายนอก']],filter.zone,'ทุกเขต')
   function types(){const old=t.value||filter.type;t.replaceChildren(new Option('ทุกประเภทอุปกรณ์',''));for(const [id,n] of options('Types').filter(([id])=>get('Types',id).category===c.value))t.add(new Option(n,id));t.value=old||'';if(t.selectedIndex<0)t.selectedIndex=0}
   types()
-  btn(main,'ล้างตัวกรอง',()=>go(page))
-  const add=admin?btn(main,'+ เพิ่มอุปกรณ์ในระบบที่เลือก',()=>edit(E,{}, {category:c.value,type:t.value})):null
-  const count=node(main,'p'),box=node(main,'div')
+  btn(toolbar,'ล้างตัวกรอง',()=>go(page))
+  const add=admin?btn(toolbar,'+ เพิ่มอุปกรณ์ในระบบที่เลือก',()=>edit(E,{}, {category:c.value,type:t.value})):null
+  const count=node(main,'p'),legend=node(main,'p',null,'legend'),box=node(main,'div'),registry=node(main,'div')
   const paint=page===1?await map(box):list=>{box.replaceChildren();for(const r of list)btn(node(box,'article'),r.name+' · '+name(r.type)+' · '+r.status+' · '+(r.location||''),()=>details(r))}
   function update(){
    Object.assign(filter,{q:q.value,status:s.value,category:c.value,zone:z.value})
    if(add)add.disabled=!c.value;filter.type=t.value
    const list=rows.filter(r=>!!c.value&&(!t.value||r.type===t.value)&&(!filter.issue||states.slice(1,4).includes(r.status))&&(!s.value||s.value===r.status)&&(!z.value||z.value===r.zone)&&(!c.value||cat(r)===c.value)&&JSON.stringify(Object.values(r)).toLowerCase().includes(q.value.toLowerCase()))
+   legend.textContent=!c.value?'':db.Types.some(x=>x.category===c.value&&['cat0t0','cat0t1'].includes(x.id))?'เขียว กล้องภายใน · น้ำเงิน กล้องภายนอก · แดง ชำรุด · ส้ม รอแก้ไข · เทา ซ่อม':'เขียว ปกติ · แดง ชำรุด · ส้ม รอแก้ไข · เทา ซ่อม · ม่วง ไม่ใช้งาน · น้ำตาล ยังไม่ตรวจสอบ';
+   registry.replaceChildren();if(page===1&&c.value){node(registry,'h3','ทะเบียนอุปกรณ์ในระบบ');for(const r of list){const a=node(registry,'article',null,'device');btn(a,r.name+' · '+r.status,()=>details(r));if(!r.plan)node(a,'small','ยังไม่ปักตำแหน่ง');if(admin)btn(a,r.plan?'ย้ายตำแหน่ง':'ปักตำแหน่ง',()=>locate(r,true))}}
    count.textContent=(!c.value?'กรุณาเลือกระบบก่อน':list.length+' รายการ')+(filter.issue?' · ต้องติดตาม':'');paint(list)
   }
   q.oninput=s.onchange=t.onchange=z.onchange=update;c.onchange=()=>{filter.type='';t.value='';types();update()};update()
@@ -273,8 +277,7 @@ async function map(p){
    draw()
   })
  }
- const choose=select(p,available.map(r=>[r.id,r.name]),plan);choose.options[0].disabled=true
- choose.onchange=()=>run(()=>{plan=choose.value;return render()})
+ if(available.length>1){const choose=select(p,available.map(r=>[r.id,r.name]),plan);choose.options[0].disabled=true;choose.onchange=()=>run(()=>{plan=choose.value;return render()})}
  let x=0,y=0,scale=1,draft,marker
  const zoom=(n,a=box.clientWidth/2,b=box.clientHeight/2)=>{
   const next=Math.max(.4,Math.min(n,10))
@@ -287,7 +290,7 @@ async function map(p){
   btn(p,'ยืนยันตำแหน่ง',()=>{if(!draft)throw Error('เลือกจุดก่อน');return save(E,get(E,placing),draft)})
   btn(p,'ยกเลิก',()=>go(2))
  }
- node(p,'p','เขียว ปกติ · น้ำเงิน กล้องภายนอก · แดง ชำรุด · ส้ม รอแก้ไข · เทา ซ่อม · ม่วง ไม่ใช้งาน · น้ำตาล ยังไม่ตรวจสอบ')
+ 
  const layers=new Set()
  const box=node(p,'div');box.id='map'
  const plane=node(box,'div');plane.id='plane'
