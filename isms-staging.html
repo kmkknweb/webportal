@@ -73,6 +73,8 @@ body.busy{opacity:1;pointer-events:auto}#loadingPopup{width:min(340px,90vw);bord
  .assetPanel{height:44dvh}
  .assetInfo{padding-bottom:20px}
 }
+.iconStrip{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.iconStrip button{flex:none;padding:5px 7px;font-size:13px}
 </style>
 <header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V2.8</small></div></header>
 <div style="width:min(1150px,94%);margin:12px auto 0"><a href="systemsportal.html">‹ กลับหน้ารวมระบบ</a></div><nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog><dialog id="loadingPopup" aria-labelledby="loadingTitle" aria-describedby="loadingNote"><div class="loadingSpinner" aria-hidden="true"></div><b id="loadingTitle">กำลังดำเนินการ…</b><p id="loadingNote" role="status">กรุณารอสักครู่ ระบบกำลังประมวลผล</p></dialog>
@@ -361,7 +363,7 @@ function render3d(){
  const panel=node(main,'section',null,'assetPanel'),stage=node(main,'section',null,'assetStage')
  const head=node(panel,'div',null,'assetHead')
  node(head,'b','สาธารณูปโภค 3D')
- const back=node(head,'a','ชมศาลเจ้า');back.href='/kongmakkn3d/?v=627'
+ const back=node(head,'a','ชมศาลเจ้า');back.href='/kongmakkn3d/?v=628'
  const fields=node(panel,'div',null,'assetFields')
  function picker(name,choices,val,hint){
   const s=select(fields,choices,val,hint);s.setAttribute('aria-label',name);return s
@@ -371,7 +373,14 @@ function render3d(){
  const layer=picker('ระบบ',[[":camera","กล้อง CCTV"],...options('Categories')],layer3d,'ทุกระบบ')
  const zone=picker('พื้นที่',[['indoor','ภายใน'],['outdoor','ภายนอก']],area3d,'ทุกพื้นที่')
  const pick=picker('เลือกอุปกรณ์',[],'','เลือกอุปกรณ์')
- const count=node(panel,'div',null,'assetCount'),info=node(panel,'div',null,'assetInfo')
+ const strip=node(panel,'div',null,'iconStrip')
+ const count=node(strip,'div',null,'assetCount')
+ const toggleIcons=button(strip,'ซ่อนไอคอน',()=>{
+  icons=!icons
+  toggleIcons.textContent=icons?'ซ่อนไอคอน':'แสดงไอคอน'
+  send('draw')
+ })
+ const info=node(panel,'div',null,'assetInfo')
  node(panel,'div','เขียว = ภายใน · น้ำเงิน = ภายนอก · เส้นประ = ตำแหน่งจาก 2D','assetHint')
  if(admin)btn(panel,'+ เพิ่มอุปกรณ์',()=>edit(E,{}, {type:layer3d===':camera'?'cat0t0':'',zone:area3d}))
  if(!plans.length)node(panel,'p','กรุณาเพิ่มผังพื้นฐานใน ISMS ก่อน')
@@ -379,13 +388,13 @@ function render3d(){
  frame.title='ผังอุปกรณ์ 3D'
  const progress=node(stage,'div','กำลังเปิดผัง 3D…','assetProgress')
  const timeout=setTimeout(()=>{progress.textContent='โมเดลยังไม่พร้อม ลองโหลดใหม่หรือเปิดผัง 2D'},90000)
- let moving=false,manual=false,ready=false,shown=[],active,updateSliders=()=>{}
+ let moving=false,manual=false,aiming=false,icons=true,ready=false,shown=[],active,updateSliders=()=>{}
  function send(kind){
   if(!ready||!db||!frame.isConnected){
    if(kind!=='draw')progress.textContent='รอโมเดลโหลดเสร็จแล้วเลือกอีกครั้ง'
    return
   }
-  frame.contentWindow.postMessage({channel:'isms-plan-1',kind,moving,manual,level:active?.p.height,active:active?.p.key??-1,
+  frame.contentWindow.postMessage({channel:'isms-plan-1',kind,moving,manual,aiming,icons,level:active?.p.height,active:active?.p.key??-1,
    items:kind==='draw'?shown.filter(isVisible).map(a=>a.p):undefined},location.origin)
  }
  function button(el,t,fn){
@@ -410,9 +419,11 @@ function render3d(){
  function chooseAsset(a,focus=false,adjust=false){
   if(msg.textContent==='กดบันทึก 3D เพื่อเก็บการเปลี่ยนแปลง')msg.textContent='พร้อมใช้งาน'
   active=a;focusId=a?.r.id||'';pick.value=focusId;moving=false;manual=false
+  aiming=!!(adjust&&a?.p.camera&&isVisible(a))
+  toggleIcons.disabled=false
   info.replaceChildren();updateSliders=()=>{}
   send('draw')
-  if(!a){node(info,'div',shown.length?'แตะหมุดหรือเลือกอุปกรณ์จากรายการ':'ไม่มีอุปกรณ์ในผังนี้ ลองเปลี่ยนผังหรือระบบ');return}
+  if(!a){node(info,'div',shown.length?'แตะไอคอนหรือเลือกจากรายการเมื่อกล้องอยู่ใกล้กัน':'ไม่มีอุปกรณ์ในผังนี้ ลองเปลี่ยนผังหรือระบบ');return}
   const {p,r}=a
   const nameBox=node(info,'div',null,'assetHead')
   node(nameBox,'b',r.name||r.id)
@@ -434,8 +445,17 @@ function render3d(){
   const editBar=node(info,'div'),guide=node(info,'div',null,'mountGuide')
   const settings=node(info,'div',null,'aimControls')
   const sliders=[]
+  let aimButton
   if(p.camera&&isVisible(a)){
-   node(settings,'div','หมุนกล้องด้วยการลากหมุดหรือปรับด้านล่าง')
+   aimButton=button(editBar,aiming?'ล็อกมุม':'ปรับมุม',()=>{
+    aiming=!aiming
+    settings.hidden=!aiming
+    aimButton.textContent=aiming?'ล็อกมุม':'ปรับมุม'
+    updateSliders();send('draw')
+    if(aiming)panel.scrollTop=info.offsetTop
+   })
+   settings.hidden=!aiming
+   node(settings,'div','ลากไอคอนหรือตัวกล้องเพื่อปรับมุม')
    const turns=node(settings,'div',null,'turns')
    for(const [label,delta] of [['ซ้าย 15°',-15],['ขวา 15°',15]]){
     button(turns,label,()=>{p.yaw=(p.yaw+delta+360)%360;updateSliders();send('draw')})
@@ -460,7 +480,8 @@ function render3d(){
    const changed=Object.keys(a.original).some(k=>!Object.is(p[k],a.original[k]))
    if(admin&&changed&&!p.hidden)msg.textContent='กดบันทึก 3D เพื่อเก็บการเปลี่ยนแปลง'
    else if(msg.textContent==='กดบันทึก 3D เพื่อเก็บการเปลี่ยนแปลง')msg.textContent='พร้อมใช้งาน'
-   status.textContent=positionText()+(changed?' · ยังไม่บันทึก':'')
+   const locked=p.camera&&isVisible(a)&&!moving&&!aiming
+   status.textContent=(locked?'ล็อกแล้ว · ':'')+positionText()+(changed?' · ยังไม่บันทึก':'')
    if(saveButton)saveButton.disabled=!changed||!plan
   }
   async function persist(next){
@@ -488,7 +509,9 @@ function render3d(){
   }
   if(admin){
    const move=button(editBar,isVisible(a)?'ย้ายตำแหน่ง':'วางใน 3D',()=>{
-    moving=true;manual=false;send('draw')
+    moving=true;manual=false;aiming=false;send('draw')
+    toggleIcons.disabled=true
+    if(aimButton)aimButton.hidden=true
     move.hidden=description.hidden=settings.hidden=extras.hidden=true
     guide.hidden=false;reset.textContent='ยกเลิก'
     status.textContent='ลากหมุดหรือแตะจุดติดตั้งบนโมเดล'
@@ -547,8 +570,8 @@ function render3d(){
   if(kind==='ready'){ready=true;progress.hidden=true;clearTimeout(timeout);send('draw');return}
   const a=shown.find(row=>row.p.key===key)
   if(!ready||!a||busy)return
-  if(kind==='select'&&isVisible(a)&&!moving)chooseAsset(a)
-  if(kind==='rotate'&&!moving&&a===active&&a.p.camera&&Number.isFinite(yaw)&&Number.isFinite(tilt)){
+  if(kind==='select'&&isVisible(a)&&!moving&&a!==active)chooseAsset(a)
+  if(kind==='rotate'&&aiming&&!moving&&a===active&&a.p.camera&&Number.isFinite(yaw)&&Number.isFinite(tilt)){
    a.p.yaw=((Math.round(yaw)%360)+360)%360
    a.p.tilt=Math.min(90,Math.max(-80,Math.round(tilt)))
    updateSliders();send('draw')
@@ -576,7 +599,7 @@ function render3d(){
   document.body.classList.remove('in3d');frame.remove();dispose3d=null
  }
  sync(true)
- frame.src='/kongmakkn3d/dist/index.html?utilities=1&v=627#site'
+ frame.src='/kongmakkn3d/dist/index.html?utilities=1&v=628#site'
 }
 window.addEventListener('pagehide',()=>{if(dispose3d)loginGate()})
 window.addEventListener('pageshow',e=>{if(e.persisted&&page===6)run(boot)})
