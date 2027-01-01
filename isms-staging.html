@@ -93,7 +93,7 @@ const forms={
  EquipmentRelations:'source kind target',Attachments:'equipment name',DocumentLinks:'name source viewer',Settings:'name value'}
 const labels='name ชื่อ type ประเภท brand ยี่ห้อ model รุ่น quantity จำนวน unit หน่วย location ตำแหน่ง building อาคาร zone เขต area พื้นที่ installed วันที่ติดตั้ง status สถานะ notes หมายเหตุ assetId รหัสทรัพย์สิน assetName ชื่อทะเบียน angle มุม found วันที่พบ issue อาการ resolution การแก้ไข icon สัญลักษณ์ disabled ปิดใช้ category หมวด kind ชนิด choices ตัวเลือก(คั่นด้วย|) order ลำดับ required บังคับ plan ผัง points จุดขอบเขต source ต้นทาง target ปลายทาง equipment อุปกรณ์ viewer แบบ value ค่า'.split(' ')
 const title=k=>labels[labels.indexOf(k)+1]||k
-let db,admin,page=new URLSearchParams(location.search).get('view')==='3d'?6:1,filter={},plan='',focusId='',placing='',busy=false
+let db,admin,page=1,filter={},plan='',focusId='',placing='',busy=false
 function node(parent,tag,text,cls){
  const el=document.createElement(tag)
  if(text!=null)el.textContent=text
@@ -370,7 +370,8 @@ function render3d(){
  }
  const sheet=picker('ผังอ้างอิง',plans,plan,'ไม่มีผัง')
  sheet.options[0].disabled=true
- const layer=picker('ระบบ',[[':camera','กล้อง CCTV'],...options('Categories'),[':all','ทุกระบบ']],layer3d,'★ เลือกระบบ')
+ const cameraCategory=get('Types','cat0t0').category||'cat0'
+ const layer=picker('ระบบ',[[':camera','กล้องวงจรปิด (CCTV)'],...options('Categories').filter(([id,label])=>id!==cameraCategory&&!/กล้องวงจรปิด|^วงจรปิด$|CCTV/i.test(String(label).trim())),[':all','ทุกระบบ']],layer3d,'★ เลือกระบบ')
  const zone=picker('พื้นที่',[['indoor','ภายใน'],['outdoor','ภายนอก']],area3d,'ทุกพื้นที่')
  const pick=picker('เลือกอุปกรณ์',[],'','เลือกอุปกรณ์')
  const strip=node(panel,'div',null,'iconStrip')
