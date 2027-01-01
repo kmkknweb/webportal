@@ -91,8 +91,9 @@ body nav button.active,body.in3d nav button.active{background:#791e2b;color:whit
 .navExtras button{display:block;width:100%;text-align:left}
 @media(max-width:600px){body nav,body.in3d nav{gap:5px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) auto}.navMaps{grid-column:1;grid-row:1}.navMore{grid-column:2;grid-row:1}.navWork{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}body nav button,body.in3d nav button{padding:6px 4px;font-size:13px;min-height:34px}.navMaps button{min-width:0}.navMore summary{padding:6px 8px}}
  .planTop{background:#fffdf8;border:1px solid #e6dbca;border-radius:12px;padding:8px;margin:6px 0}.sharedPlanFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sharedPlanFields select{width:100%;min-width:0;font-size:14px;padding:8px}.planAdvanced{margin-top:5px;font-size:13px;color:#71182a}.planAdvanced summary{cursor:pointer}.planAdvanced input,.planAdvanced select{margin:4px;max-width:95%}.in3d main{grid-template-rows:auto minmax(0,1fr)}.in3d .planTop{grid-column:1/-1;grid-row:1;margin:0;border-radius:0}.in3d .assetPanel{grid-row:2}.in3d .assetStage{grid-row:2}.assetPanel>select{width:100%}@media(max-width:780px) and (orientation:portrait){.in3d main{grid-template-rows:auto minmax(0,1fr) auto}.in3d .assetStage{grid-row:2}.in3d .assetPanel{grid-row:3;height:auto;max-height:30dvh}.sharedPlanFields select{font-size:12px;padding:6px 3px}}
+header{padding:8px 3%;gap:8px;border-bottom-width:2px;font-size:13px}header img{width:34px}header small{font-size:11px}body:not(.in3d) nav{margin:6px auto}body:not(.in3d) main{margin:6px auto}body:not(.in3d) main>h2{font-size:16px;margin:4px 0}.sharedPlanFields{grid-template-columns:repeat(3,minmax(0,1fr))}.sharedPlanFields input,.sharedPlanFields select{width:100%;min-width:0;font-size:13px;padding:7px}.planFilterActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.planFilterActions button{font-size:13px;padding:5px 9px;margin:0}.in3d .planTop{padding:8px}.in3d .assetHead{font-size:14px}@media(max-width:600px){.sharedPlanFields input,.sharedPlanFields select{font-size:12px;padding:6px 3px}}
 </style>
-<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V3.0</small></div></header>
+<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V3.1</small></div></header>
 <div class="portalBack" hidden></div><nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog><dialog id="loadingPopup" aria-labelledby="loadingTitle" aria-describedby="loadingNote"><div class="loadingSpinner" aria-hidden="true"></div><b id="loadingTitle">กำลังดำเนินการ…</b><p id="loadingNote" role="status">กรุณารอสักครู่ ระบบกำลังประมวลผล</p></dialog>
 <script>
 // Configure in the private staging copy only.
@@ -161,6 +162,19 @@ async function refresh(){
 }
 function cameraCategory(){return get('Types','cat0t0').category||'cat0'}
 function systemChoices(){return [[cameraCategory(),'กล้องวงจรปิด (CCTV)'],...options('Categories').filter(([id,label])=>id!==cameraCategory()&&!/กล้องวงจรปิด|^วงจรปิด$|CCTV/i.test(String(label).trim())),[':all','ทุกระบบ']]}
+function planFilters(top,category,zone,planValue){
+ const fields=node(top,'div',null,'sharedPlanFields')
+ const sheet=select(fields,options('Plans'),planValue,'เลือกผัง');sheet.options[0].disabled=true
+ const c=select(fields,systemChoices(),category,'— เลือกระบบ —')
+ const z=select(fields,[['indoor','ภายใน'],['outdoor','ภายนอก']],zone,'ทุกพื้นที่')
+ const t=select(fields,[],filter.type,'ทุกประเภทอุปกรณ์')
+ const status=select(fields,states,filter.status,'ทุกสถานะ')
+ const q=node(fields,'input');q.placeholder='ค้นหาอุปกรณ์';q.value=filter.q||''
+ function types(reset=false){const old=reset?'':t.value||filter.type;t.replaceChildren(new Option('ทุกประเภทอุปกรณ์',''));for(const [id,label] of options('Types').filter(([id])=>c.value===':all'||get('Types',id).category===c.value))t.add(new Option(label,id));t.value=old||'';if(t.selectedIndex<0)t.selectedIndex=0}
+ types()
+ const actions=node(top,'div',null,'planFilterActions')
+ return {fields,sheet,c,z,t,status,q,types,actions}
+}
 function switchPlan(i){if(i===page)return;modal.close();if(page===1){layer3d=filter.category===cameraCategory()?':camera':filter.category||'';area3d=filter.zone||''}else{filter={...filter,category:layer3d===':camera'?cameraCategory():layer3d,zone:area3d}}page=i;focusId=placing='';return render()}
 function go(i,f={}){modal.close();filter=f;page=i;focusId=placing='';if(i===6)layer3d=area3d='';return render()}
 async function save(k,r,data,action='save',upload){
@@ -390,14 +404,10 @@ function render3d(){
  const head=node(panel,'div',null,'assetHead')
  node(head,'b','สาธารณูปโภค 3D')
  const back=node(head,'a','ชมศาลเจ้า');back.href='/kongmakkn3d/?v=628'
- const fields=node(top,'div',null,'sharedPlanFields')
- function picker(name,choices,val,hint){
-  const s=select(fields,choices,val,hint);s.setAttribute('aria-label',name);return s
- }
- const sheet=picker('ผังอ้างอิง',plans,plan,'ไม่มีผัง')
- sheet.options[0].disabled=true
- const layer=picker('ระบบ',systemChoices().map(([id,label])=>[id===cameraCategory()?':camera':id,label]),layer3d,'— เลือกระบบ —')
- const zone=picker('พื้นที่',[['indoor','ภายใน'],['outdoor','ภายนอก']],area3d,'ทุกพื้นที่');const advanced=node(top,'details',null,'planAdvanced');node(advanced,'summary','ตัวกรองเพิ่มเติม');const q= node(advanced,'input');q.placeholder='ค้นหาอุปกรณ์';q.value=filter.q||'';const type=select(advanced,options('Types'),filter.type,'ทุกประเภทอุปกรณ์');const status=select(advanced,states,filter.status,'ทุกสถานะ');q.oninput=type.onchange=status.onchange=()=>sync();btn(advanced,'ล้างตัวกรอง',()=>{q.value=type.value=status.value=layer.value=zone.value='';sync()})
+ const {sheet,c:layer,z:zone,t:type,status,q,types,actions}=planFilters(top,layer3d===':camera'?cameraCategory():layer3d,area3d,plan)
+ q.oninput=type.onchange=status.onchange=()=>sync()
+ btn(actions,'ล้างตัวกรอง',()=>{q.value=type.value=status.value=layer.value=zone.value='';types(true);sync()})
+ if(admin)btn(actions,'+ เพิ่มอุปกรณ์',()=>edit(E,{}, {category:layer.value===':all'?'':layer.value,type:type.value,zone:zone.value}))
  const pick=select(panel,[],'','เลือกอุปกรณ์');pick.setAttribute('aria-label','เลือกอุปกรณ์')
  const strip=node(panel,'div',null,'iconStrip')
  const count=node(strip,'div',null,'assetCount')
@@ -408,7 +418,7 @@ function render3d(){
  })
  const info=node(panel,'div',null,'assetInfo')
  const legend=node(panel,'div','เขียว = ภายใน · น้ำเงิน = ภายนอก · เส้นประ = ตำแหน่งจาก 2D','assetHint')
- if(admin)btn(panel,'+ เพิ่มอุปกรณ์',()=>edit(E,{}, {type:layer3d===':camera'?'cat0t0':'',zone:area3d}))
+
  if(!plans.length)node(panel,'p','กรุณาเพิ่มผังพื้นฐานใน ISMS ก่อน')
  const frame=node(stage,'iframe'),tools=node(stage,'div',null,'assetTools')
  frame.title='ผังอุปกรณ์ 3D'
@@ -579,23 +589,23 @@ function render3d(){
   if(adjust||focus)panel.scrollTop=info.offsetTop
  }
  function sync(keep=false){
-  plan=sheet.value;layer3d=layer.value
+  plan=sheet.value;layer3d=layer.value===cameraCategory()?':camera':layer.value
   if(!layer3d)zone.value=''
   area3d=zone.value
   Object.assign(filter,{category:layer3d===':camera'?cameraCategory():layer3d,zone:area3d,q:q.value,type:type.value,status:status.value})
-  zone.disabled=pick.disabled=!layer3d
+  pick.disabled=!layer3d
   strip.hidden=legend.hidden=!layer3d
   shown=!layer3d?[]:rows.filter(a=>{
    if(!plan||a.plan&&a.plan!==plan)return false
    if(!isVisible(a)&&!admin)return false
-   return (layer3d===':all'||(layer3d===':camera'?a.p.camera:a.category===layer3d))&&(!area3d||a.r.zone===area3d)&&(!type.value||a.r.type===type.value)&&(!status.value||a.r.status===status.value)&&JSON.stringify(Object.values(a.r)).toLowerCase().includes(q.value.toLowerCase())
+   return (layer3d===':all'||(layer3d===':camera'?a.category===cameraCategory():a.category===layer3d))&&(!area3d||a.r.zone===area3d)&&(!filter.issue||states.slice(1,4).includes(a.r.status))&&(!type.value||a.r.type===type.value)&&(!status.value||a.r.status===status.value)&&JSON.stringify(Object.values(a.r)).toLowerCase().includes(q.value.toLowerCase())
   })
   updateList()
   chooseAsset(keep?shown.find(a=>a.r.id===focusId):undefined)
  }
  sheet.onchange=zone.onchange=()=>sync()
  layer.onchange=()=>{
-  type.value='';icons=true
+  types(true);icons=true
   toggleIcons.textContent='ซ่อนไอคอน'
   sync()
  }
@@ -668,15 +678,14 @@ async function render(){
    for(const r of db[k])manage(node(d,'article',r.name+' '+(r.disabled?'(ปิด)':'')),k,r)
   }
  }else if(page===1||page===2){
-  const top=node(main,'section',null,page===1?'planTop':'');const toolbar=node(top,'div',null,page===1?'sharedPlanFields':'toolbar');const q=node(top,'input');q.placeholder='ค้นหาอุปกรณ์';q.value=filter.q||''
-  const c=select(toolbar,page===1?systemChoices():options('Categories'),filter.category,'— เลือกระบบ —')
-  const z=select(toolbar,[['indoor','ภายใน'],['outdoor','ภายนอก']],filter.zone,'ทุกพื้นที่');const advanced=node(top,'details',null,'planAdvanced');node(advanced,'summary','ตัวกรองเพิ่มเติม');advanced.append(q);const t=select(advanced,[],filter.type,'ทุกประเภทอุปกรณ์');const s=select(advanced,states,filter.status,'ทุกสถานะ')
-  function types(){const old=t.value||filter.type;t.replaceChildren(new Option('ทุกประเภทอุปกรณ์',''));for(const [id,n] of options('Types').filter(([id])=>(c.value===':all'||get('Types',id).category===c.value)))t.add(new Option(n,id));t.value=old||'';if(t.selectedIndex<0)t.selectedIndex=0}
-  types()
-  btn(advanced,'ล้างตัวกรอง',()=>go(page))
-  const add=admin?btn(advanced,'+ เพิ่มอุปกรณ์ในระบบที่เลือก',()=>edit(E,{}, {category:c.value,type:t.value})):null
+  const top=node(main,'section',null,'planTop')
+  const {sheet,c,z,t,status:s,q,types,actions}=planFilters(top,filter.category,filter.zone,plan)
+  btn(actions,'ล้างตัวกรอง',()=>go(page))
+  const add=admin?btn(actions,'+ เพิ่มอุปกรณ์',()=>edit(E,{}, {category:c.value,type:t.value,zone:z.value})):null
+  if(page===2)sheet.hidden=true
+  else{if(!options('Plans').some(([id])=>id===plan))plan=options('Plans')[0]?.[0]||'';sheet.value=plan;sheet.onchange=()=>run(()=>{plan=sheet.value;return render()})}
   const planShortcut=node(main,'div');const count=node(main,'p'),legend=node(main,'p',null,'legend'),box=node(main,'div'),registry=node(main,'div')
-  const paint=page===1?await map(box,toolbar):list=>{box.replaceChildren();for(const r of list)btn(node(box,'article'),r.name+' · '+name(r.type)+' · '+r.status+' · '+(r.location||''),()=>details(r))}
+  const paint=page===1?await map(box,true):list=>{box.replaceChildren();for(const r of list)btn(node(box,'article'),r.name+' · '+name(r.type)+' · '+r.status+' · '+(r.location||''),()=>details(r))}
   function update(){
    Object.assign(filter,{q:q.value,status:s.value,category:c.value,zone:z.value})
    if(add)add.disabled=!c.value||c.value===':all';filter.type=t.value;planShortcut.replaceChildren();if(c.value){const a=node(planShortcut,'a','เปิดดูแบบแปลนระบบ');a.href='#';a.onclick=e=>{e.preventDefault();run(()=>{dialog('คลังแบบแปลน');planLinks(modal)})}}
@@ -685,7 +694,7 @@ async function render(){
    registry.replaceChildren();if(page===1&&c.value){node(registry,'h3','ทะเบียนอุปกรณ์ในระบบ');for(const r of list){const a=node(registry,'article',null,'device');btn(a,r.name+' · '+r.status,()=>details(r));if(!r.plan)node(a,'small','ยังไม่ปักตำแหน่ง');if(admin)btn(a,r.plan?'ย้ายตำแหน่ง':'ปักตำแหน่ง',()=>locate(r,true))}}
    count.textContent=(!c.value?'กรุณาเลือกระบบก่อน':list.length+' รายการ')+(filter.issue?' · ต้องติดตาม':'');paint(list)
   }
-  q.oninput=s.onchange=t.onchange=z.onchange=update;c.onchange=()=>{filter.type='';t.value='';types();update()};update()
+  q.oninput=s.onchange=t.onchange=z.onchange=update;c.onchange=()=>{filter.type='';types(true);update()};update()
  }
 }
 async function map(p,toolbar){
@@ -709,7 +718,7 @@ async function map(p,toolbar){
    draw()
   })
  }
- if(available.length){const choose=select(toolbar||p,available.map(r=>[r.id,r.name]),plan);if(toolbar)toolbar.prepend(choose);choose.options[0].disabled=true;choose.onchange=()=>run(()=>{plan=choose.value;return render()})}
+ if(available.length&&!toolbar){const choose=select(p,available.map(r=>[r.id,r.name]),plan);choose.options[0].disabled=true;choose.onchange=()=>run(()=>{plan=choose.value;return render()})}
  let x=0,y=0,scale=1,draft,marker
  const zoom=(n,a=box.clientWidth/2,b=box.clientHeight/2)=>{
   const next=Math.max(.4,Math.min(n,10))
