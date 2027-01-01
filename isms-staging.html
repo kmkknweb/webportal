@@ -73,7 +73,7 @@ body.busy{opacity:1;pointer-events:auto}#loadingPopup{width:min(340px,90vw);bord
  .assetPanel{height:44dvh}
  .assetInfo{padding-bottom:20px}
 }
-.iconStrip{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.iconStrip:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px}
 .iconStrip button{flex:none;padding:5px 7px;font-size:13px}
 </style>
 <header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V2.8</small></div></header>
@@ -131,12 +131,12 @@ function select(p,arr,v='',hint='เลือก'){
 async function refresh(){
  db=await api('list');admin=db.role==='admin'
  const nav=$('nav');nav.replaceChildren()
- views.forEach((v,i)=>{if(i!==5||admin)btn(nav,v,()=>i===1&&page===6&&focusId?locate(get(E,focusId)):go(i,i===1&&page===6?{category:layer3d===':camera'?(get('Types','cat0t0').category||'cat0'):layer3d}:{}),i===6?'map3d':'')})
+ views.forEach((v,i)=>{if(i!==5||admin)btn(nav,v,()=>i===1&&page===6&&focusId?locate(get(E,focusId)):go(i,i===1&&page===6?{category:layer3d===':camera'?(get('Types','cat0t0').category||'cat0'):layer3d===':all'?'':layer3d}:{}),i===6?'map3d':'')})
  btn(nav,'โหลดใหม่',refresh)
  btn(nav,'ออกจากระบบ',async()=>{const token=sessionStorage.getItem('portalToken');sessionStorage.removeItem('portalToken');loginGate();await portalApi('logout',token)})
  await render()
 }
-function go(i,f={}){modal.close();filter=f;page=i;focusId=placing='';return render()}
+function go(i,f={}){modal.close();filter=f;page=i;focusId=placing='';if(i===6)layer3d=area3d='';return render()}
 async function save(k,r,data,action='save',upload){
  await api(action,{table:k,id:r.id,rev:r.rev,data,upload})
  placing='';modal.close();await refresh();msg.textContent='บันทึกแล้ว'
@@ -322,7 +322,7 @@ function planLinks(p){
 }
 // Positions are reprojected from ISMS at runtime. This page owns the records
 // and the session. Only draw instructions cross into the 3D iframe.
-let dispose3d,layer3d=':camera',area3d=''
+let dispose3d,layer3d='',area3d=''
 const validPin=r=>r.plan&&[r.x,r.y].every(n=>(typeof n==='number'||typeof n==='string'&&n.trim())&&n>=0&&n<=1)
 function isCamera(r,t,symbol){
  return ['cat0t0','cat0t1'].includes(r.type)||symbol==='camera'||autoSymbol(t)==='camera'
@@ -370,7 +370,7 @@ function render3d(){
  }
  const sheet=picker('ผังอ้างอิง',plans,plan,'ไม่มีผัง')
  sheet.options[0].disabled=true
- const layer=picker('ระบบ',[[":camera","กล้อง CCTV"],...options('Categories')],layer3d,'ทุกระบบ')
+ const layer=picker('ระบบ',[[':camera','กล้อง CCTV'],...options('Categories'),[':all','ทุกระบบ']],layer3d,'★ เลือกระบบ')
  const zone=picker('พื้นที่',[['indoor','ภายใน'],['outdoor','ภายนอก']],area3d,'ทุกพื้นที่')
  const pick=picker('เลือกอุปกรณ์',[],'','เลือกอุปกรณ์')
  const strip=node(panel,'div',null,'iconStrip')
@@ -381,7 +381,7 @@ function render3d(){
   send('draw')
  })
  const info=node(panel,'div',null,'assetInfo')
- node(panel,'div','เขียว = ภายใน · น้ำเงิน = ภายนอก · เส้นประ = ตำแหน่งจาก 2D','assetHint')
+ const legend=node(panel,'div','เขียว = ภายใน · น้ำเงิน = ภายนอก · เส้นประ = ตำแหน่งจาก 2D','assetHint')
  if(admin)btn(panel,'+ เพิ่มอุปกรณ์',()=>edit(E,{}, {type:layer3d===':camera'?'cat0t0':'',zone:area3d}))
  if(!plans.length)node(panel,'p','กรุณาเพิ่มผังพื้นฐานใน ISMS ก่อน')
  const frame=node(stage,'iframe'),tools=node(stage,'div',null,'assetTools')
@@ -423,7 +423,7 @@ function render3d(){
   toggleIcons.disabled=false
   info.replaceChildren();updateSliders=()=>{}
   send('draw')
-  if(!a){node(info,'div',shown.length?'แตะไอคอนหรือเลือกจากรายการเมื่อกล้องอยู่ใกล้กัน':'ไม่มีอุปกรณ์ในผังนี้ ลองเปลี่ยนผังหรือระบบ');return}
+  if(!a){node(info,'div',!layer3d?'เลือกระบบเพื่อแสดงอุปกรณ์บนผัง 3D':shown.length?'แตะไอคอนหรือเลือกจากรายการเมื่อกล้องอยู่ใกล้กัน':'ไม่มีอุปกรณ์ในผังนี้ ลองเปลี่ยนผังหรือระบบ');return}
   const {p,r}=a
   const nameBox=node(info,'div',null,'assetHead')
   node(nameBox,'b',r.name||r.id)
@@ -553,16 +553,25 @@ function render3d(){
   if(adjust||focus)panel.scrollTop=info.offsetTop
  }
  function sync(keep=false){
-  plan=sheet.value;layer3d=layer.value;area3d=zone.value
-  shown=rows.filter(a=>{
+  plan=sheet.value;layer3d=layer.value
+  if(!layer3d)zone.value=''
+  area3d=zone.value
+  zone.disabled=pick.disabled=!layer3d
+  strip.hidden=legend.hidden=!layer3d
+  shown=!layer3d?[]:rows.filter(a=>{
    if(!plan||a.plan&&a.plan!==plan)return false
    if(!isVisible(a)&&!admin)return false
-   return (!layer3d||(layer3d===':camera'?a.p.camera:a.category===layer3d))&&(!area3d||a.r.zone===area3d)
+   return (layer3d===':all'||(layer3d===':camera'?a.p.camera:a.category===layer3d))&&(!area3d||a.r.zone===area3d)
   })
   updateList()
   chooseAsset(keep?shown.find(a=>a.r.id===focusId):undefined)
  }
- sheet.onchange=layer.onchange=zone.onchange=()=>sync()
+ sheet.onchange=zone.onchange=()=>sync()
+ layer.onchange=()=>{
+  icons=true
+  toggleIcons.textContent='ซ่อนไอคอน'
+  sync()
+ }
  pick.onchange=()=>chooseAsset(shown.find(a=>a.r.id===pick.value),true)
  function receive(e){
   if(!db||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.channel!=='isms-view-1')return
@@ -759,7 +768,7 @@ async function portalApi(action,...args){
  const j=await res.json();if(j.ok!==true)throw Error('ตรวจสอบสิทธิ์ไม่สำเร็จ');return j.result
 }
 function loginGate(){
- dispose3d?.();modal.close();modal.replaceChildren();focusId=plan=placing='';layer3d=':camera';area3d=''
+ dispose3d?.();modal.close();modal.replaceChildren();focusId=plan=placing='';layer3d='';area3d=''
  db=null;admin=false;main.replaceChildren();$('nav').replaceChildren()
  const panel=node(main,'article');node(panel,'h2','เข้าสู่ระบบ ISMS');node(panel,'p','ใช้รหัสผ่าน Admin ส่วนกลาง')
  const form=node(panel,'form'),label=node(form,'label','รหัสผ่านกลาง'),input=node(label,'input')
