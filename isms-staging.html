@@ -93,7 +93,7 @@ body nav button.active,body.in3d nav button.active{background:#791e2b;color:whit
  .planTop{background:#fffdf8;border:1px solid #e6dbca;border-radius:12px;padding:8px;margin:6px 0}.sharedPlanFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sharedPlanFields select{width:100%;min-width:0;font-size:14px;padding:8px}.planAdvanced{margin-top:5px;font-size:13px;color:#71182a}.planAdvanced summary{cursor:pointer}.planAdvanced input,.planAdvanced select{margin:4px;max-width:95%}.in3d main{grid-template-rows:auto minmax(0,1fr)}.in3d .planTop{grid-column:1/-1;grid-row:1;margin:0;border-radius:0}.in3d .assetPanel{grid-row:2}.in3d .assetStage{grid-row:2}.assetPanel>select{width:100%}@media(max-width:780px) and (orientation:portrait){.in3d main{grid-template-rows:auto minmax(0,1fr) auto}.in3d .assetStage{grid-row:2}.in3d .assetPanel{grid-row:3;height:auto;max-height:30dvh}.sharedPlanFields select{font-size:12px;padding:6px 3px}}
 header{padding:8px 3%;gap:8px;border-bottom-width:2px;font-size:13px}header img{width:34px}header small{font-size:11px}body:not(.in3d) nav{margin:6px auto}body:not(.in3d) main{margin:6px auto}body:not(.in3d) main>h2{font-size:16px;margin:4px 0}.sharedPlanFields{grid-template-columns:repeat(3,minmax(0,1fr))}.sharedPlanFields input,.sharedPlanFields select{width:100%;min-width:0;font-size:13px;padding:7px}.planFilterActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.planFilterActions button{font-size:13px;padding:5px 9px;margin:0}.in3d .planTop{padding:8px}.in3d .assetHead{font-size:14px}@media(max-width:600px){.sharedPlanFields input,.sharedPlanFields select{font-size:12px;padding:6px 3px}}
 </style>
-<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V3.1</small></div></header>
+<header><img src="logo.png" alt=""><div><b>ISMS · ระบบบริหารจัดการสาธารณูปโภคและความปลอดภัย</b><br><small>ศาลเจ้าปึงเถ่ากงม่าขอนแก่น · V3.2</small></div></header>
 <div class="portalBack" hidden></div><nav></nav><aside id="msg" role="status"></aside><main></main><dialog></dialog><dialog id="loadingPopup" aria-labelledby="loadingTitle" aria-describedby="loadingNote"><div class="loadingSpinner" aria-hidden="true"></div><b id="loadingTitle">กำลังดำเนินการ…</b><p id="loadingNote" role="status">กรุณารอสักครู่ ระบบกำลังประมวลผล</p></dialog>
 <script>
 // Configure in the private staging copy only.
@@ -181,9 +181,9 @@ async function save(k,r,data,action='save',upload){
  await api(action,{table:k,id:r.id,rev:r.rev,data,upload})
  placing='';modal.close();await refresh();msg.textContent='บันทึกแล้ว'
 }
-const symbolLibrary=[["camera","กล้อง CCTV","📹"],["recorder","เครื่องบันทึก","▣"],["electric","ไฟฟ้า","ϟ"],["panel","ตู้ไฟ","▤"],["breaker","เบรกเกอร์","⏻"],["meter","มิเตอร์","◴"],["lamp","หลอดไฟ","☀"],["pole","เสาไฟ","⚑"],["tank","ถังน้ำ","▱"],["pump","ปั๊มน้ำ","◉"],["valve","วาล์ว","⋈"],["water","ประปา","💧"],["filter","ตัวกรอง","▥"],["fire","ดับเพลิง","🧯"],["fan","พัดลม","✣"],["ac","เครื่องปรับอากาศ","❄"],["speaker","ลำโพง","◖"],["sensor","เซนเซอร์","◎"],["other","อุปกรณ์ทั่วไป","◇"]]
+const symbolLibrary=[["camera","กล้อง CCTV","📹"],["recorder","เครื่องบันทึก","▣"],["electric","ไฟฟ้า","ϟ"],["panel","ตู้ไฟ","▤"],["breaker","เบรกเกอร์","⏻"],["meter","มิเตอร์","◴"],["lamp","หลอดไฟ","☀"],["pole","เสาไฟ","⚑"],["septic","ถังบำบัด","▱"],["tank","ถังน้ำ","▱"],["pump","ปั๊มน้ำ","◉"],["valve","วาล์ว","⋈"],["water","ประปา","💧"],["filter","ตัวกรอง","▥"],["fire","ดับเพลิง","🧯"],["fan","พัดลม","✣"],["ac","เครื่องปรับอากาศ","❄"],["speaker","ลำโพง","◖"],["sensor","เซนเซอร์","◎"],["other","อุปกรณ์ทั่วไป","◇"]]
 const symbolMap=new Map(symbolLibrary.map(([id,label,glyph])=>[id,glyph]))
-function autoSymbol(t){const n=t.name||'';return (/กล้อง/.test(n)?'camera':/บันทึก|NVR|DVR/i.test(n)?'recorder':/เบรกเกอร์/.test(n)?'breaker':/ตู้|MDB|DB/i.test(n)?'panel':/มิเตอร์/.test(n)?'meter':/เสาไฟ/.test(n)?'pole':/ไฟ|หลอด|โคม/.test(n)?'lamp':/ถังน้ำ/.test(n)?'tank':/ปั๊ม/.test(n)?'pump':/วาล์ว/.test(n)?'valve':/กรอง/.test(n)?'filter':/ดับเพลิง/.test(n)?'fire':/พัดลม/.test(n)?'fan':/ปรับอากาศ/.test(n)?'ac':/ลำโพง/.test(n)?'speaker':'other')}
+function autoSymbol(t){const n=t.name||'';return (/กล้อง/.test(n)?'camera':/บันทึก|NVR|DVR/i.test(n)?'recorder':/เบรกเกอร์/.test(n)?'breaker':/ตู้|MDB|DB/i.test(n)?'panel':/มิเตอร์/.test(n)?'meter':/เสาไฟ/.test(n)?'pole':/ไฟ|หลอด|โคม/.test(n)?'lamp':/ถังบำบัด|ถังเกรอะ|ถังส้วม|septic/i.test(n)?'septic':/ถังน้ำ/.test(n)?'tank':/ปั๊ม/.test(n)?'pump':/วาล์ว/.test(n)?'valve':/กรอง/.test(n)?'filter':/ดับเพลิง/.test(n)?'fire':/พัดลม/.test(n)?'fan':/ปรับอากาศ/.test(n)?'ac':/ลำโพง/.test(n)?'speaker':'other')}
 function symbolPicker(p,v,hint='เลือกอัตโนมัติ'){
  const opts=symbolLibrary.map(([id,label,glyph])=>[id,glyph+'  '+label])
  if(v&&!symbolMap.has(v))opts.push([v,'เดิม: '+v])
@@ -379,6 +379,7 @@ function marker3d(r){
  const t=get('Types',r.type)
  const symbol=equipmentSymbol(r)?.value||t.icon||get('Categories',t.category).icon||autoSymbol(t)
  const camera=isCamera(r,t,symbol)
+ const inferred=autoSymbol({name:(r.name||'')+' '+(t.name||'')});const shape=inferred==='septic'?'septic':symbolMap.has(symbol)&&symbol!=='other'?symbol:inferred
  const color=pinColor(r,camera)
  const label=camera?(String(r.id).match(/\d+$/)?.[0]?.slice(-3)||String(r.id).slice(0,4)):symbolMap.get(symbol)||'◆'
  const setting=db.Settings.find(s=>s.name==='equipment-3d:'+r.id)
@@ -387,11 +388,12 @@ function marker3d(r){
  const safe=(v,min,max,fallback)=>Number.isFinite(v)&&v>=min&&v<=max?v:fallback
  // Site drawing: anchor the courtyard axis at the hall threshold and gate.
  const x=14.5+(r.x*1094-331)*29/317,z=30.096+(r.y*1143-544)*34.004/370
- const base={x,z,height:3,normal:null,manual:false,hidden:false}
- const original={...base,height:safe(pose.height,.5,12,3),yaw:safe(pose.yaw,0,359,0),tilt:safe(pose.tilt,-80,90,15)}
+ const defaultHeight=camera?3:shape==='pole'?1.3:['tank','septic','pump','fire','valve'].includes(shape)?.65:1.2
+ const base={x,z,height:defaultHeight,normal:null,manual:false,hidden:false}
+ const original={...base,height:safe(pose.height,.5,12,defaultHeight),yaw:safe(pose.yaw,0,359,0),tilt:safe(pose.tilt,-80,90,15)}
  if(validMount(pose))Object.assign(original,{x:pose.x,z:pose.z,height:pose.height,normal:pose.normal||null,manual:pose.manual===true})
  original.hidden=pose.hidden===true
- return {r,category:t.category,plan:r.plan||pose.plan,setting,original,base,p:{key:db[E].indexOf(r),label,color,camera,...original}}
+ return {r,category:t.category,plan:r.plan||pose.plan,setting,original,base,p:{key:db[E].indexOf(r),label,color,camera,shape,...original}}
 }
 function render3d(){
  const plans=options('Plans'),rows=db[E].filter(r=>!r.review).map(marker3d)
@@ -645,7 +647,7 @@ function render3d(){
   document.body.classList.remove('in3d');frame.remove();dispose3d=null
  }
  sync(true)
- frame.src='/kongmakkn3d/dist/index.html?utilities=1&v=628#site'
+ frame.src='/kongmakkn3d/dist/index.html?utilities=1&v=632#site'
 }
 window.addEventListener('pagehide',()=>{if(dispose3d)loginGate()})
 window.addEventListener('pageshow',e=>{if(e.persisted&&page===6)run(boot)})
