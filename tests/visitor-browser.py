@@ -14,6 +14,7 @@ with sync_playwright() as pl:
  p.locator('#world canvas').first.wait_for()
  p.locator('#startupLoading').wait_for(state='hidden')
  assert p.locator('header').is_visible() and p.locator('footer').is_visible()
+ assert not p.locator('#utilities, a[href*="isms-staging"]').count() and p.locator('#refresh').is_visible()
  assert not p.locator('body.utilities,.assetPin,.instrumentHandle').count()
  p.locator('#details').click()
  assert p.locator('#details').get_attribute('aria-expanded')=='true'

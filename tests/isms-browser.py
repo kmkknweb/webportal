@@ -86,6 +86,35 @@ with sync_playwright() as pl:
   values=lambda:[label(k).input_value() for k in ['ผังอาคาร','ระบบ','พื้นที่','ประเภทอุปกรณ์','สถานะอุปกรณ์','ค้นหาอุปกรณ์','เลือกอุปกรณ์']]
   values2=values();land=box();img('two')
   p.set_viewport_size(dict(width=768,height=1024));portrait=box()
+  if not os.getenv('TEST_3D'):
+   before=json.dumps([db["Equipment"],db["Settings"]])
+   paused=p.locator('button[data-view="6"]')
+   def check_pause():
+    assert paused.is_disabled() and paused.locator('small').inner_text()=='พักการพัฒนาชั่วคราว'
+    assert paused.evaluate("b=>getComputedStyle(b.querySelector('small')).color===getComputedStyle(b).color")
+    paused.evaluate('b=>b.click()')
+    assert not p.locator('iframe').count() and p.locator('#map').is_visible()
+    assert p.locator('button[data-view="1"]').get_attribute('aria-current')=='page'
+   for w,h in [(768,1024),(1024,768),(1366,768),(600,850),(390,844),(320,640)]:
+    p.set_viewport_size(dict(width=w,height=h))
+    check_pause()
+    assert paused.evaluate('b=>b.getBoundingClientRect().right<=innerWidth && b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1'),w
+    img('pause'+str(w))
+   p.set_viewport_size(dict(width=1024,height=768))
+   assert values()==values2
+   click('รายละเอียด')
+   assert p.locator('dialog[open]').count() and not p.get_by_text('ดูบนผัง 3D').count()
+   p.locator('dialog[open]').first.evaluate('d=>d.close()')
+   click('ทะเบียนอุปกรณ์');click('ผัง 2D')
+   p.locator('#map').wait_for();check_pause()
+   for role in ('admin','viewer'):
+    db['role']=role
+    p.goto(base+'/webportal/isms-staging.html?view=3d',wait_until='domcontentloaded')
+    p.locator('#map').wait_for();wait();check_pause()
+    assert 'view=3d' not in p.url
+   assert not errors and json.dumps([db['Equipment'],db['Settings']])==before,errors
+   print('PASS paused 3D, detail, 2D registry, layouts and legacy links for both roles')
+   raise SystemExit(0)
   click('ผัง 3D');fr=ready()
   assert not p.get_by_role('button',name='＋ เพิ่มอุปกรณ์').count()
   assert values()==values2 and portrait==box(),(values2,values(),portrait,box())

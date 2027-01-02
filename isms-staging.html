@@ -92,6 +92,9 @@ body nav button.active,body.in3d nav button.active{background:#791e2b;color:whit
 @media(max-width:600px){body nav,body.in3d nav{gap:5px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) auto}.navMaps{grid-column:1;grid-row:1}.navMore{grid-column:2;grid-row:1}.navWork{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}body nav button,body.in3d nav button{padding:6px 4px;font-size:13px;min-height:34px}.navMaps button{min-width:0}.navMore summary{padding:6px 8px}}
  .planTop{background:#fffdf8;border:1px solid #e6dbca;border-radius:12px;padding:8px;margin:6px 0}.sharedPlanFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sharedPlanFields select{width:100%;min-width:0;font-size:14px;padding:8px}.planAdvanced{margin-top:5px;font-size:13px;color:#71182a}.planAdvanced summary{cursor:pointer}.planAdvanced input,.planAdvanced select{margin:4px;max-width:95%}.in3d main{grid-template-rows:auto minmax(0,1fr)}.in3d .planTop{grid-column:1/-1;grid-row:1;margin:0;border-radius:0}.in3d .assetPanel{grid-row:2}.in3d .assetStage{grid-row:2}.assetPanel>select{width:100%}@media(max-width:780px) and (orientation:portrait){.in3d main{grid-template-rows:auto minmax(0,1fr) auto}.in3d .assetStage{grid-row:2}.in3d .assetPanel{grid-row:3;height:auto;max-height:30dvh}.sharedPlanFields select{font-size:12px;padding:6px 3px}}
 header{padding:8px 3%;gap:8px;border-bottom-width:2px;font-size:13px}header img{width:34px}header small{font-size:11px}body:not(.in3d) nav{margin:6px auto}body:not(.in3d) main{margin:6px auto}body:not(.in3d) main>h2{font-size:16px;margin:4px 0}.sharedPlanFields{grid-template-columns:repeat(3,minmax(0,1fr))}.sharedPlanFields input,.sharedPlanFields select{width:100%;min-width:0;font-size:13px;padding:7px}.planFilterActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.planFilterActions button{font-size:13px;padding:5px 9px;margin:0}.in3d .planTop{padding:8px}.in3d .assetHead{font-size:14px}@media(max-width:600px){.sharedPlanFields input,.sharedPlanFields select{font-size:12px;padding:6px 3px}}
+.navMaps{align-items:stretch}
+body nav .navMaps button.pausedPlan:disabled{flex:0 0 auto;background:#e6e6e6;color:#555;border-color:#cecece;opacity:1;cursor:not-allowed;line-height:1.2;padding:3px 8px;box-shadow:none}
+body nav .pausedPlan small{color:inherit;display:block;font-size:12px;font-weight:400;line-height:1.35}
 </style>
 <link rel="stylesheet" href="isms-v4.css?v=400">
 <script src="isms-v4.js?v=400"></script>
@@ -104,6 +107,7 @@ const endpoint='https://script.google.com/macros/s/AKfycbz4KwNdce7DCXfdBx_fFi6WC
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),msg=$('#msg')
 const E='Equipment',R='EquipmentRelations',D='DocumentLinks',F='FieldDefinitions'
 const states=['ปกติ','ชำรุด','รอแก้ไข','อยู่ระหว่างซ่อม','ไม่ใช้งาน','ยังไม่ตรวจสอบ']
+const plan3dEnabled=false
 const views=['ภาพรวม','ผัง 2D','ทะเบียนอุปกรณ์','เอกสาร','ประวัติ','ตั้งค่า','ผัง 3D']
 const forms={
  Equipment:'name type brand model quantity unit location building zone area installed status notes assetId assetName angle',
@@ -159,7 +163,17 @@ async function refresh(){
  const more=node(nav,'details',null,'navMore')
  node(more,'summary','เพิ่มเติม ▾')
  const extras=node(more,'div',null,'navExtras')
- function add(parent,i){const b=btn(parent,views[i],()=>{more.open=false;return (i===1||i===6)&&(page===1||page===6)?switchPlan(i):go(i)});b.dataset.view=String(i)}
+ function add(parent,i){
+  if(i===6&&!plan3dEnabled){
+   const b=node(parent,'button',views[i],'pausedPlan')
+   b.type='button';b.disabled=true;b.dataset.view=String(i)
+   b.setAttribute('aria-label',views[i])
+   const note=node(b,'small','พักการพัฒนาชั่วคราว')
+   note.id='pauseNote';b.setAttribute('aria-describedby',note.id)
+   return
+  }
+  const b=btn(parent,views[i],()=>{more.open=false;return (i===1||i===6)&&(page===1||page===6)?switchPlan(i):go(i)});b.dataset.view=String(i)
+ }
  add(maps,1);add(maps,6);add(work,0);add(work,2);add(work,3);add(extras,4);if(admin)add(extras,5)
  btn(extras,'โหลดใหม่',()=>{more.open=false;return refresh()})
  btn(extras,'กลับหน้ารวมระบบ',()=>{location.href='systemsportal.html'})
@@ -311,7 +325,7 @@ async function details(r,area=false){
   if(admin||db.role==='operator')btn(modal,'เปลี่ยนสถานะ',()=>edit(E,r,{},'status'))
   if(admin)btn(modal,'ปัก / ย้าย',()=>locate(r,true))
   if(r.plan)btn(modal,'ดูบนผัง 2D',()=>locate(r))
-   if(page!==6&&!get('Plans',r.plan).review)btn(modal,'ดูบนผัง 3D',()=>locate(r,false,6))
+   if(plan3dEnabled&&page!==6&&!get('Plans',r.plan).review)btn(modal,'ดูบนผัง 3D',()=>locate(r,false,6))
   if(admin&&r.plan)btn(modal,'ถอนหมุด',()=>save(E,r,{plan:'',x:null,y:null}))
   for(const key of forms.Equipment.split(' ').concat(['found','issue','resolution']))if(r[key])node(modal,'div',title(key)+' · '+(['area','type'].includes(key)?name(r[key]):r[key]))
   for(const [id,v] of Object.entries(r.fields||{})){const f=get(F,id);node(modal,'div',f.name+' · '+v+' '+(f.unit||''))}
@@ -395,6 +409,7 @@ function pinColor(r,camera){
  return ['#187347','#c13136','#bd5500','#666','#77528c','#805637'][states.indexOf(r.status)]||'#82563e'
 }
 async function render(){
+ if(!plan3dEnabled&&page===6)page=1
  dispose3d?.()
  main.replaceChildren()
  const url=new URL(location.href)
